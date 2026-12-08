@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>望霧居 - 像素風探索解謎</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        :root {
+            color-scheme: dark;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0d13;
+            font-family: 'DotGothic16', 'Noto Serif TC', monospace;
+            touch-action: none;
+        }
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: block;
+        }
+        .rpg-box {
+            background-color: rgba(14, 18, 28, 0.96);
+            border: 4px solid #fef3c7;
+            box-shadow: 0 0 0 4px #1c1917, 0 10px 25px rgba(0,0,0,0.85);
+            color: #fffbeb;
+        }
+        .rpg-btn {
+            background-color: #292524;
+            border: 3px solid #fde68a;
+            color: #fffbeb;
+            transition: transform 0.1s, background-color 0.15s;
+            box-shadow: 0 4px 0 #1c1917;
+        }
+        .rpg-btn:hover:not(:disabled) {
+            background-color: #44403c;
+            border-color: #fbbf24;
+            color: #fef3c7;
+        }
+        .rpg-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1c1917;
+        }
+        .notebook-paper {
+            background: radial-gradient(circle at center, #3b2616 0%, #26170d 75%, #180e07 100%) !important;
+            box-shadow: inset 0 0 40px rgba(251, 191, 36, 0.15), 0 15px 40px rgba(0,0,0,0.95);
+            color: #fffbeb !important;
+            font-family: 'Noto Serif TC', serif;
+            position: relative;
+        }
+        .notebook-lines {
+            background-image: repeating-linear-gradient(transparent, transparent 35px, rgba(251, 191, 36, 0.18) 36px);
+        }
+        #lightning-flash {
+            pointer-events: none;
+            transition: opacity 0.08s ease-out;
+        }
+        #joystick-zone {
+            touch-action: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1c1917;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #78716c;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full flex items-center justify-center bg-stone-950 text-amber-50">
+
+    <!-- 主遊戲畫布 -->
+    <canvas id="gameCanvas" class="w-full h-full"></canvas>
+
+    <!-- 閃電閃白特效層 -->
+    <div id="lightning-flash" class="fixed inset-0 bg-white opacity-0 z-30"></div>
+
+    <!-- 1. 遊戲封面 -->
+    <div id="title-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-between pt-20 pb-12 px-4 bg-gradient-to-b from-slate-950 via-slate-900 to-stone-950">
+        <canvas id="titleCanvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+        <div class="relative z-10 text-center mt-6 sm:mt-10">
+            <p class="text-amber-200 tracking-[0.35em] text-xs sm:text-sm mb-2 font-bold drop-shadow">阿里山百年檜木民宿奇譚</p>
+            <h1 class="text-5xl sm:text-7xl font-bold tracking-[0.2em] text-amber-50 drop-shadow-[0_4px_0_#451a03]" style="text-shadow: 4px 4px 0px #291509, 0 0 25px rgba(251, 191, 36, 0.55);">
+                望 霧 居
+            </h1>
+            <div class="mt-3 inline-block px-3 py-1 bg-stone-900/90 border border-amber-400/70 rounded text-xs sm:text-sm text-amber-100 font-bold">
+                颱風夜・停電探索解謎（限時 10 分鐘）
+            </div>
+        </div>
+        <div class="relative z-10 flex flex-col items-center mb-8 w-full max-w-xs">
+            <button id="btn-start-game" class="rpg-btn w-full py-4 px-8 text-xl sm:text-2xl tracking-widest font-bold rounded cursor-pointer flex items-center justify-center gap-3 bg-amber-900/95 border-amber-200 text-amber-50 hover:bg-amber-800">
+                <span>▶ 開始遊戲</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. 序章 -->
+    <div id="prologue-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/95 transition-opacity duration-700">
+        <div id="notebook-card" class="notebook-paper notebook-lines w-full max-w-xl p-6 sm:p-10 rounded-lg border-4 border-amber-700/80 cursor-pointer">
+            <div class="flex items-center justify-between border-b-2 border-amber-400/40 pb-2 mb-5 text-xs sm:text-sm text-amber-200 font-bold">
+                <span>民國某年・秋・阿里山山城</span>
+                <span>旅人手札</span>
+            </div>
+            <p id="prologue-text" class="text-lg sm:text-2xl leading-loose text-amber-50 min-h-[120px] sm:min-h-[150px] font-bold">
+                你是一名遊客，來到阿里山的一幢百年檜木民宿「望霧居」住宿，沒想到恰巧遇見了颱風。
+            </p>
+            <div class="mt-6 flex items-center justify-between text-xs sm:text-sm text-amber-200 font-bold">
+                <span>望霧居・停電夜誌</span>
+                <span id="prologue-hint" class="animate-pulse text-amber-300">點擊繼續下一段 ▼</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 遊戲內 HUD -->
+    <div id="game-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-2 pointer-events-auto max-w-[68vw]">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-pause" class="rpg-btn px-3 py-2 rounded flex items-center gap-1.5 text-sm sm:text-base font-bold cursor-pointer" title="暫停 (Esc)">
+                    <canvas id="hud-pause-icon" width="16" height="16" class="w-4 h-4"></canvas>
+                    <span>暫停</span>
+                </button>
+                <button id="btn-bag" class="rpg-btn px-3 py-2 rounded flex items-center gap-1.5 text-sm sm:text-base font-bold cursor-pointer relative" title="背包 (B)">
+                    <canvas id="hud-bag-icon" width="20" height="20" class="w-5 h-5"></canvas>
+                    <span>背包</span>
+                    <span id="bag-count" class="ml-1 px-1.5 py-0.5 text-xs bg-amber-500 text-stone-950 font-bold rounded-full">1</span>
+                </button>
+            </div>
+            <div class="bg-slate-950/90 border border-amber-300/60 px-2.5 py-1.5 rounded text-xs sm:text-sm text-amber-100 shadow">
+                <div id="hud-location" class="font-bold text-amber-200">2F・客房走廊</div>
+                <div id="hud-objective" class="text-white/95 text-[11px] sm:text-xs mt-0.5 line-clamp-2">目標：下樓前往 1F 大廳查看停電情況</div>
+            </div>
+        </div>
+
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 pointer-events-auto">
+            <div class="rpg-box px-3 py-2 sm:px-4 sm:py-2.5 rounded flex items-center gap-2">
+                <canvas id="hud-timer-icon" width="20" height="20" class="w-4 h-4 sm:w-5 sm:h-5"></canvas>
+                <span id="hud-timer" class="text-lg sm:text-2xl font-bold tracking-widest text-amber-200">10:00</span>
+            </div>
+        </div>
+
+        <div id="joystick-zone" class="fixed bottom-5 left-5 sm:bottom-8 sm:left-8 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/70 border-2 border-amber-200/50 flex items-center justify-center pointer-events-auto shadow-lg">
+            <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-400/90 border-2 border-amber-100 shadow-md transition-transform duration-75"></div>
+        </div>
+
+        <div class="fixed bottom-6 right-6 sm:bottom-9 sm:right-9 pointer-events-auto">
+            <button id="btn-interact" class="rpg-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center gap-1 cursor-pointer bg-stone-900/90 border-amber-200/80">
+                <span id="interact-icon" class="flex items-center justify-center"></span>
+                <span id="interact-label" class="text-xs sm:text-sm font-bold text-amber-100">調查</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. 復古 RPG 對話框 -->
+    <div id="dialogue-modal" class="hidden fixed inset-x-0 bottom-4 sm:bottom-8 z-30 px-3 sm:px-8 flex justify-center">
+        <div class="rpg-box w-full max-w-3xl p-4 sm:p-6 rounded-lg relative">
+            <div class="flex items-start gap-3 sm:gap-5">
+                <div id="dialogue-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 bg-stone-800 border-2 border-amber-200/80 rounded flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <canvas id="avatarCanvas" width="64" height="64" class="w-full h-full"></canvas>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div id="dialogue-speaker" class="text-amber-200 font-bold text-base sm:text-xl mb-1.5 tracking-wider">主角</div>
+                    <div id="dialogue-text" class="text-white text-sm sm:text-lg leading-relaxed min-h-[60px] sm:min-h-[72px] whitespace-pre-line"></div>
+                </div>
+            </div>
+            <div class="mt-3 flex justify-end">
+                <button id="btn-dialogue-next" class="rpg-btn px-4 py-1.5 text-sm sm:text-base rounded cursor-pointer animate-pulse">
+                    繼續 ▼
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 物品獲得 / 線索詳情提示視窗 -->
+    <div id="item-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-md p-5 sm:p-6 rounded-lg relative">
+            <button id="btn-close-item-modal" class="absolute top-3 right-3 w-9 h-9 bg-red-900/90 hover:bg-red-700 border-2 border-amber-100 text-amber-100 font-bold text-lg rounded flex items-center justify-center cursor-pointer" title="關閉">
+                ×
+            </button>
+            <div class="flex flex-col items-center text-center mt-2">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-stone-800 border-2 border-amber-300 rounded-lg flex items-center justify-center mb-3 shadow-inner">
+                    <canvas id="item-modal-canvas" width="64" height="64" class="w-14 h-14 sm:w-16 sm:h-16"></canvas>
+                </div>
+                <h3 id="item-modal-title" class="text-xl sm:text-2xl font-bold text-amber-200 mb-2">道具名稱</h3>
+                <div class="w-full h-px bg-amber-200/40 my-2"></div>
+                <p id="item-modal-desc" class="text-sm sm:text-base text-white leading-relaxed whitespace-pre-line text-left bg-stone-900/90 p-3.5 rounded border border-amber-200/30 w-full">
+                    道具詳細說明內容...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 背包視窗 -->
+    <div id="bag-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-lg p-5 sm:p-6 rounded-lg relative">
+            <button id="btn-close-bag" class="absolute top-3 right-3 w-9 h-9 bg-red-900/90 hover:bg-red-700 border-2 border-amber-100 text-amber-100 font-bold text-lg rounded flex items-center justify-center cursor-pointer">
+                ×
+            </button>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-200 mb-1 flex items-center gap-2">
+                <canvas id="bag-title-icon" width="24" height="24" class="w-6 h-6"></canvas>
+                <span>隨身背包與線索</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-100/90 mb-4">點擊已獲得的物品可再次檢視線索內容</p>
+            <div id="bag-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- 7. 暫停選單彈窗 -->
+    <div id="pause-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-xs sm:max-w-sm p-6 rounded-lg text-center">
+            <h2 class="text-2xl sm:text-3xl font-bold text-amber-200 mb-2 tracking-widest">遊戲暫停</h2>
+            <p class="text-xs sm:text-sm text-amber-100/90 mb-6">颱風夜的時光暫時靜止了……</p>
+            <div class="flex flex-col gap-3.5">
+                <button id="btn-restart-game" class="rpg-btn py-3 px-4 rounded text-base sm:text-lg font-bold cursor-pointer">重新開始</button>
+                <button id="btn-resume-game" class="rpg-btn py-3 px-4 rounded text-base sm:text-lg font-bold bg-amber-900/80 border-amber-300 cursor-pointer">繼續探索</button>
+                <button id="btn-settle-now" class="rpg-btn py-3 px-4 rounded text-base sm:text-lg font-bold text-rose-200 border-rose-400/70 cursor-pointer">立即結算</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7.5 上下樓 / 移動確認彈窗 -->
+    <div id="floor-confirm-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-xs sm:max-w-sm p-6 rounded-lg text-center">
+            <div class="w-14 h-14 mx-auto mb-3 bg-stone-800 border-2 border-amber-300/70 rounded flex items-center justify-center">
+                <canvas id="floor-confirm-canvas" width="48" height="48" class="w-11 h-11"></canvas>
+            </div>
+            <p id="floor-confirm-text" class="text-lg sm:text-xl font-bold text-amber-100 mb-6 tracking-wide">你即將前往一樓</p>
+            <div class="flex gap-3 justify-center">
+                <button id="btn-floor-yes" class="rpg-btn flex-1 py-2.5 px-4 rounded text-base sm:text-lg font-bold bg-amber-900/90 border-amber-300 text-amber-50 cursor-pointer">是</button>
+                <button id="btn-floor-no" class="rpg-btn flex-1 py-2.5 px-4 rounded text-base sm:text-lg font-bold text-stone-200 cursor-pointer">否</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. 密碼鎖彈窗 -->
+    <div id="keypad-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-xs p-5 rounded-lg relative text-center">
+            <button id="btn-close-keypad" class="absolute top-3 right-3 w-8 h-8 bg-red-900/90 hover:bg-red-700 border border-amber-100 text-amber-100 font-bold rounded flex items-center justify-center cursor-pointer">×</button>
+            <h3 id="keypad-title" class="text-lg sm:text-xl font-bold text-amber-200 mb-1">四位數密碼鎖</h3>
+            <p id="keypad-hint" class="text-xs text-amber-100 mb-3">請輸入正確的 4 位數字密碼</p>
+            <div id="keypad-display" class="bg-stone-950 border-2 border-amber-400 py-2.5 px-4 rounded text-2xl sm:text-3xl tracking-[0.4em] font-bold text-amber-100 mb-4">_ _ _ _</div>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="1">1</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="2">2</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="3">3</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="4">4</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="5">5</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="6">6</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="7">7</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="8">8</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="9">9</button>
+                <button id="keypad-clear" class="rpg-btn py-2.5 text-sm font-bold rounded text-rose-300 cursor-pointer">清除</button>
+                <button class="keypad-num rpg-btn py-2.5 text-xl font-bold rounded cursor-pointer" data-num="0">0</button>
+                <button id="keypad-submit" class="rpg-btn py-2.5 text-sm font-bold rounded bg-emerald-900/90 border-emerald-400 text-emerald-100 cursor-pointer">確認</button>
+            </div>
+            <p id="keypad-feedback" class="text-xs text-rose-400 h-4"></p>
+        </div>
+    </div>
+
+    <!-- 9. 互動拓印小遊戲彈窗 -->
+    <div id="rubbing-modal" class="hidden fixed inset-0 z-40 bg-black/85 flex items-center justify-center p-4">
+        <div class="rpg-box w-full max-w-md p-5 rounded-lg relative text-center">
+            <button id="btn-close-rubbing" class="absolute top-3 right-3 w-8 h-8 bg-red-900/90 hover:bg-red-700 border border-amber-100 text-amber-100 font-bold rounded flex items-center justify-center cursor-pointer">×</button>
+            <h3 class="text-lg sm:text-xl font-bold text-amber-200 mb-1">拓印《住宿登記簿》壓痕</h3>
+            <p class="text-xs sm:text-sm text-amber-100 mb-3">用滑鼠或手指在紙面上來回塗抹鉛筆碳粉（達 90% 顯現字跡）</p>
+            <div class="relative w-full max-w-[340px] h-[200px] mx-auto border-4 border-amber-900/80 rounded overflow-hidden shadow-inner bg-[#f4e8d1]">
+                <canvas id="rubbingCanvas" width="340" height="200" class="w-full h-full cursor-crosshair"></canvas>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs sm:text-sm px-2">
+                <span class="text-amber-100">拓印進度：</span>
+                <div class="w-44 h-3 bg-stone-800 rounded-full overflow-hidden border border-amber-200/40">
+                    <div id="rubbing-progress-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%"></div>
+                </div>
+                <span id="rubbing-percent" class="text-amber-200 font-bold">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. 結局與結算畫面 -->
+    <div id="ending-screen" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="rpg-box w-full max-w-2xl p-5 sm:p-8 rounded-lg text-center my-auto">
+            <div id="ending-badge" class="inline-block px-3 py-1 rounded bg-amber-900/90 border border-amber-300/70 text-amber-200 text-xs sm:text-sm font-bold mb-2">結局達成・歷史重見天日</div>
+            <h2 id="ending-title" class="text-2xl sm:text-4xl font-bold text-amber-100 mb-4 tracking-wider">晨光中的望霧居</h2>
+            <canvas id="endingCanvas" width="400" height="180" class="w-full max-w-md h-36 sm:h-44 mx-auto rounded border-2 border-amber-300/60 mb-4 bg-slate-950"></canvas>
+            <p id="ending-story" class="text-sm sm:text-base text-amber-50 leading-relaxed whitespace-pre-line text-left bg-stone-900/90 p-4 rounded border border-amber-200/30 mb-5"></p>
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 text-center">
+                <div class="bg-stone-900 border border-amber-200/30 p-2.5 rounded">
+                    <div class="text-xs text-amber-100/80">剩餘時間</div>
+                    <div id="stat-time" class="text-base sm:text-xl font-bold text-amber-200 mt-1">05:20</div>
+                </div>
+                <div class="bg-stone-900 border border-amber-200/30 p-2.5 rounded">
+                    <div class="text-xs text-amber-100/80">關鍵線索</div>
+                    <div id="stat-items" class="text-base sm:text-xl font-bold text-emerald-300 mt-1">8 / 8</div>
+                </div>
+                <div class="bg-stone-900 border border-amber-200/30 p-2.5 rounded">
+                    <div class="text-xs text-amber-100/80">探索評價</div>
+                    <div id="stat-rank" class="text-base sm:text-xl font-bold text-amber-300 mt-1">S 歷史見證者</div>
+                </div>
+            </div>
+            <button id="btn-play-again" class="rpg-btn py-3 px-8 rounded text-lg font-bold bg-amber-900/90 border-amber-300 cursor-pointer">再次體驗《望霧居》</button>
+        </div>
+    </div>
+
+<script>
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+    }
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+    playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+        if (this.isMuted || !this.ctx) return;
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+            }
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+    }
+    playClick() { this.init(); this.playTone(520, 'square', 0.06, 0.08, 680); }
+    playStep() { this.playTone(130 + Math.random() * 30, 'triangle', 0.05, 0.04, 80); }
+    playItemGet() {
+        this.init();
+        this.playTone(523.25, 'square', 0.1, 0.12);
+        setTimeout(() => this.playTone(659.25, 'square', 0.1, 0.12), 90);
+        setTimeout(() => this.playTone(783.99, 'square', 0.22, 0.14), 180);
+    }
+    playUnlock() {
+        this.init();
+        this.playTone(300, 'sawtooth', 0.12, 0.15, 450);
+        setTimeout(() => this.playTone(600, 'square', 0.25, 0.15, 900), 120);
+    }
+    playError() { this.init(); this.playTone(180, 'sawtooth', 0.18, 0.15, 110); }
+    playThunder() {
+        if (this.isMuted || !this.ctx) return;
+        try {
+            const bufferSize = this.ctx.sampleRate * 1.4;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.45));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(220, this.ctx.currentTime);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.28, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.4);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start();
+        } catch (e) {}
+    }
+}
+const sfx = new SoundEngine();
+
+const TILE_SIZE = 48;
+
+const ITEMS_DB = {
+    phone: { id: 'phone', name: '剩餘20%電量的手機', icon: 'phone', desc: '颱風夜停電後唯一的照明工具，螢幕顯示「無服務」。電量只剩 20%，微弱的手電筒只能照亮腳邊一小圈範圍。' },
+    lantern: { id: 'lantern', name: '煤油燈', icon: 'lantern', desc: '從 1F 櫃台拿到的黃銅煤油燈，燈芯燃燒著溫暖穩定的火光，大幅照亮了四周的環境！' },
+    key201: { id: 'key201', name: '201 號房鑰匙', icon: 'key', keyColor: '#f59e0b', desc: '掛著木牌「201 山景房」的黃銅鑰匙，林小姐託你回房拿取她的田野調查筆記。' },
+    key202: { id: 'key202', name: '202 號房鑰匙', icon: 'key', keyColor: '#d97706', desc: '掛著木牌「202 檜木房」的老鑰匙，張伯伯託你回房幫他拿老花眼鏡。' },
+    glasses: { id: 'glasses', name: '老花眼鏡', icon: 'glasses', desc: '張伯伯放在 202 房桌邊的玳瑁框老花眼鏡，鏡片擦得很乾淨，快拿去一樓交還給他吧。' },
+    notebook: { id: 'notebook', name: '田野調查筆記', icon: 'notebook', desc: '林小姐的文史調查筆記本，夾著幾張泛黃的地方誌影本，裡面記錄著戰後阿里山耆老的口述歷史。' },
+    pencil: { id: 'pencil', name: '素描鉛筆', icon: 'pencil', desc: '林小姐借給你的 4B 素描鉛筆。可以用來塗抹拓印《住宿登記簿》上留下的筆跡壓痕！' },
+    rubbingResult: { id: 'rubbingResult', name: '登記簿拓印紙頁', icon: 'paper', desc: '用素描鉛筆拓印出的陳伯筆跡：\n「溫壺 → 置茶 → 沖泡 → 奉茶\n後院舊倉庫！」\n看來泡茶順序就是茶室木盒的密碼線索！' },
+    diaryScrap: { id: 'diaryScrap', name: '父親日記殘頁', icon: 'diary', desc: '陳伯慌忙跑過 2F 走廊時掉落的泛黃紙頁：\n「民國■■年■月■■日，夜雨。風聲鶴唳，恐難倖免。我已將所有書信與名冊封入鐵盒，藏於後院舊倉暗格……」' },
+    shrineKey: { id: 'shrineKey', name: '神明廳鐵門鑰匙', icon: 'key', keyColor: '#94a3b8', desc: '從 1F 茶室木盒取得的古老鑰匙，可以開啟 2F 通往 3F 閣樓與神明廳的樓梯柵門。' },
+    magnifier: { id: 'magnifier', name: '古物放大鏡', icon: 'magnifier', desc: '王先生從 301 房託你拿取的黃銅高倍放大鏡，用來檢視老花磚微刻與泛黃農民曆上的細小紅字。' },
+    warehouseKey: { id: 'warehouseKey', name: '後院倉庫備用鑰匙', icon: 'key', keyColor: '#ef4444', desc: '從 3F 神明廳供桌暗格（密碼 0517）找到的機械鑰匙！能手動打開後院舊倉庫的鐵門。' }
+};
+
+const gameState = {
+    screen: 'title',
+    isPaused: false,
+    timeLeft: 600,
+    currentMap: '2F',
+    player: {
+        x: 13 * TILE_SIZE + 24,
+        y: 8 * TILE_SIZE + 24,
+        dir: 'down',
+        speed: 155,
+        frame: 0,
+        moving: false
+    },
+    inventory: ['phone'],
+    flags: {
+        hasLantern: false, metZhang: false, hasKey202: false, gotGlasses: false, returnedGlasses: false,
+        metLin: false, hasKey201: false, gotNotebook: false, returnedNotebook: false, hasPencil: false,
+        gotDiaryScrap: false, rubbingDone: false, teaBoxUnlocked: false, shrineDoorUnlocked: false,
+        metWang: false, gotMagnifier: false, talkedWangWithMagnifier: false, calendarInspected: false,
+        altarUnlocked: false, yardDoorUnlocked: false, rescuedChen: false
+    },
+    lightningTimer: 10,
+    stepSoundTimer: 0
+};
+
+function drawPixelIcon(c, iconType, w, h, extraColor = '#fbbf24') {
+    c.clearRect(0, 0, w, h);
+    const s = Math.min(w, h) / 16;
+    const px = (gx, gy, gw, gh, color) => {
+        c.fillStyle = color;
+        c.fillRect(Math.round(gx * s), Math.round(gy * s), Math.max(1, Math.round(gw * s)), Math.max(1, Math.round(gh * s)));
+    };
+    if (iconType === 'phone') {
+        px(4, 1, 8, 14, '#334155'); px(5, 2, 6, 10, '#38bdf8'); px(6, 4, 4, 2, '#e0f2fe'); px(7, 13, 2, 1, '#cbd5e1');
+    } else if (iconType === 'lantern') {
+        px(6, 1, 4, 2, '#b45309'); px(5, 3, 6, 2, '#78350f'); px(4, 5, 8, 7, '#f59e0b'); px(6, 6, 4, 5, '#fef08a'); px(5, 12, 6, 2, '#78350f');
+    } else if (iconType === 'key') {
+        px(2, 5, 6, 6, extraColor); px(4, 7, 2, 2, '#1c1917'); px(8, 7, 6, 2, extraColor); px(11, 9, 2, 3, extraColor); px(13, 9, 1, 2, extraColor);
+    } else if (iconType === 'glasses') {
+        px(1, 6, 5, 4, '#92400e'); px(2, 7, 3, 2, '#bae6fd'); px(10, 6, 5, 4, '#92400e'); px(11, 7, 3, 2, '#bae6fd'); px(6, 7, 4, 1, '#92400e');
+    } else if (iconType === 'notebook') {
+        px(3, 2, 10, 12, '#991b1b'); px(5, 2, 8, 12, '#fef3c7'); px(7, 5, 4, 1, '#78716c'); px(7, 8, 4, 1, '#78716c'); px(2, 4, 2, 1, '#d97706'); px(2, 10, 2, 1, '#d97706');
+    } else if (iconType === 'pencil') {
+        px(11, 1, 4, 4, '#f472b6'); px(9, 3, 4, 4, '#facc15'); px(5, 7, 4, 4, '#facc15'); px(2, 11, 4, 3, '#fde68a'); px(2, 13, 2, 2, '#1c1917');
+    } else if (iconType === 'paper' || iconType === 'diary') {
+        px(3, 1, 10, 14, '#fef3c7'); px(5, 4, 6, 1, '#57534e'); px(5, 7, 6, 1, '#57534e'); px(5, 10, 4, 1, iconType === 'diary' ? '#dc2626' : '#57534e');
+    } else if (iconType === 'magnifier') {
+        px(3, 2, 7, 7, '#d97706'); px(4, 3, 5, 5, '#bae6fd'); px(9, 9, 5, 5, '#78350f');
+    } else if (iconType === 'stairs') {
+        px(2, 12, 4, 2, '#b45309'); px(6, 9, 4, 5, '#d97706'); px(10, 6, 4, 8, '#f59e0b'); px(7, 2, 2, 4, '#fef08a');
+    } else if (iconType === 'search') {
+        px(3, 3, 7, 7, '#fbbf24'); px(5, 5, 3, 3, '#1c1917'); px(10, 10, 4, 4, '#f59e0b');
+    } else if (iconType === 'talk') {
+        px(2, 3, 12, 8, '#fef3c7'); px(4, 11, 3, 2, '#fef3c7'); px(5, 6, 6, 2, '#44403c');
+    } else if (iconType === 'bag') {
+        px(6, 2, 4, 2, '#92400e'); px(3, 4, 10, 10, '#b45309'); px(3, 7, 10, 2, '#78350f'); px(7, 7, 2, 3, '#fbbf24');
+    } else if (iconType === 'pause') {
+        px(4, 3, 3, 10, '#fef3c7'); px(9, 3, 3, 10, '#fef3c7');
+    } else if (iconType === 'timer') {
+        px(4, 2, 8, 2, '#fbbf24'); px(4, 12, 8, 2, '#fbbf24'); px(5, 4, 6, 8, '#fef3c7'); px(7, 7, 2, 2, '#d97706');
+    }
+}
+
+function renderStaticHudIcons() {
+    drawPixelIcon(document.getElementById('hud-pause-icon').getContext('2d'), 'pause', 16, 16);
+    drawPixelIcon(document.getElementById('hud-bag-icon').getContext('2d'), 'bag', 20, 20);
+    drawPixelIcon(document.getElementById('hud-timer-icon').getContext('2d'), 'timer', 20, 20);
+    drawPixelIcon(document.getElementById('bag-title-icon').getContext('2d'), 'bag', 24, 24);
+}
+renderStaticHudIcons();
+
+const MAPS = {
+    '2F': {
+        name: '2F・客房走廊',
+        cols: 18,
+        rows: 13,
+        ambientColor: null,
+        grid: [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,1],
+            [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,1],
+            [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,1],
+            [1,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1],
+            [1,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,1],
+            [1,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,1],
+            [1,1,0,0,1,1,0,0,1,1,1,1,0,1,1,1,1,1],
+            [1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,1],
+            [1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,1],
+            [1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        props: [
+            { type: 'bed', x: 1, y: 1, w: 2, h: 1, solid: true },
+            { type: 'desk', x: 4, y: 1, w: 1, h: 1, solid: true },
+            { type: 'luggage', x: 1, y: 3, w: 1, h: 1, solid: true, id: 'luggage201' },
+            { type: 'item_notebook', x: 4, y: 2, w: 1, h: 1, solid: false, id: 'item201' },
+            { type: 'bed', x: 6, y: 1, w: 2, h: 1, solid: true },
+            { type: 'desk', x: 9, y: 1, w: 1, h: 1, solid: true },
+            { type: 'luggage', x: 6, y: 3, w: 1, h: 1, solid: true, id: 'luggage202' },
+            { type: 'item_glasses', x: 9, y: 2, w: 1, h: 1, solid: false, id: 'item202' },
+            { type: 'bed', x: 14, y: 8, w: 2, h: 1, solid: true },
+            { type: 'desk', x: 10, y: 8, w: 1, h: 1, solid: true },
+            { type: 'door_203', x: 12, y: 7, w: 1, h: 1, solid: false },
+            { type: 'stairs_down', x: 2, y: 9, w: 2, h: 2, solid: false, id: 'stairs_2f_to_1f', glow: true, labelText: '1F 大廳' },
+            { type: 'stairs_up', x: 6, y: 9, w: 2, h: 2, solid: false, id: 'stairs_2f_to_3f', labelText: '3F 閣樓' },
+            { type: 'paper_scrap', x: 6, y: 6, w: 1, h: 1, solid: false, id: 'diary_scrap' },
+            { type: 'door_201', x: 2, y: 4, w: 1, h: 1, solid: false, id: 'door201' },
+            { type: 'door_202', x: 7, y: 4, w: 1, h: 1, solid: false, id: 'door202' },
+            { type: 'door_3f_gate', x: 6, y: 7, w: 2, h: 1, solid: false, id: 'gate3f' }
+        ],
+        npcs: []
+    },
+    '1F': {
+        name: '1F・大廳與茶室',
+        cols: 20,
+        rows: 14,
+        ambientColor: null,
+        grid: [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,2,2,2,2,2,2,2,2,1,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3,1],
+            [1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        props: [
+            { type: 'counter', x: 2, y: 2, w: 5, h: 1, solid: true },
+            { type: 'lantern_prop', x: 3, y: 2, w: 1, h: 1, solid: false, id: 'counter_lantern' },
+            { type: 'registry_book', x: 5, y: 2, w: 1, h: 1, solid: false, id: 'registry_book' },
+            { type: 'wooden_table', x: 3, y: 6, w: 2, h: 2, solid: true },
+            { type: 'stairs_up', x: 2, y: 9, w: 2, h: 2, solid: false, id: 'stairs_1f_to_2f', labelText: '2F 客房' },
+            { type: 'iron_door', x: 16, y: 11, w: 2, h: 1, solid: false, id: 'yard_iron_door' },
+            { type: 'tea_table', x: 13, y: 3, w: 3, h: 2, solid: true },
+            { type: 'tea_jars', x: 12, y: 1, w: 4, h: 1, solid: true, id: 'tea_jars' },
+            { type: 'tea_box', x: 17, y: 2, w: 1, h: 1, solid: true, id: 'tea_box' },
+            { type: 'majolica_wall', x: 1, y: 1, w: 8, h: 1, solid: false, id: 'lobby_tiles' }
+        ],
+        npcs: [
+            { id: 'zhang', name: '張伯伯 (202房客)', x: 5 * TILE_SIZE + 24, y: 6 * TILE_SIZE + 24, color: '#9ca3af', shirt: '#57534e' },
+            { id: 'lin', name: '林小姐 (201房客)', x: 7 * TILE_SIZE + 24, y: 4 * TILE_SIZE + 24, color: '#f472b6', shirt: '#be185d' },
+            { id: 'wang', name: '王先生 (301房客)', x: 8 * TILE_SIZE + 24, y: 9 * TILE_SIZE + 24, color: '#60a5fa', shirt: '#1d4ed8' }
+        ]
+    },
+    '3F': {
+        name: '3F・閣樓與神明廳',
+        cols: 16,
+        rows: 12,
+        ambientColor: 'rgba(130, 15, 25, 0.28)',
+        grid: [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,1,6,6,6,6,6,6,6,6,1,1],
+            [1,0,0,0,0,1,6,6,6,6,6,6,6,6,1,1],
+            [1,0,0,0,0,1,6,6,6,6,6,6,6,6,1,1],
+            [1,1,0,1,1,1,6,6,6,6,6,6,6,6,1,1],
+            [1,0,0,0,0,0,6,6,6,6,6,6,6,6,1,1],
+            [1,0,0,0,0,0,6,6,6,6,6,6,6,6,1,1],
+            [1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        props: [
+            { type: 'bed', x: 1, y: 1, w: 2, h: 1, solid: true },
+            { type: 'desk', x: 4, y: 1, w: 1, h: 1, solid: true },
+            { type: 'item_magnifier', x: 4, y: 2, w: 1, h: 1, solid: false, id: 'item301' },
+            { type: 'stairs_down', x: 2, y: 8, w: 2, h: 2, solid: false, id: 'stairs_3f_to_2f', labelText: '2F 走廊' },
+            { type: 'majolica_wall', x: 6, y: 1, w: 8, h: 1, solid: false, id: 'shrine_tiles' },
+            { type: 'altar_table', x: 8, y: 2, w: 4, h: 2, solid: true, id: 'shrine_altar' },
+            { type: 'calendar_prop', x: 12, y: 2, w: 1, h: 1, solid: true, id: 'shrine_calendar' }
+        ],
+        npcs: []
+    },
+    'YARD': {
+        name: '後院雨棚與舊儲藏室',
+        cols: 16,
+        rows: 12,
+        ambientColor: 'rgba(180, 30, 30, 0.16)',
+        grid: [
+            [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5],
+            [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+            [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+            [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]
+        ],
+        props: [
+            { type: 'back_door', x: 2, y: 8, w: 2, h: 1, solid: false, id: 'yard_to_1f' },
+            { type: 'warehouse_gate', x: 10, y: 1, w: 4, h: 2, solid: true, id: 'warehouse_gate' },
+            { type: 'red_lantern', x: 9, y: 2, w: 1, h: 1, solid: false },
+            { type: 'red_lantern', x: 14, y: 2, w: 1, h: 1, solid: false },
+            { type: 'mining_tools', x: 2, y: 2, w: 3, h: 2, solid: true, id: 'miner_tools' },
+            { type: 'rain_gear', x: 6, y: 2, w: 2, h: 1, solid: true, id: 'rain_gear' }
+        ],
+        npcs: []
+    }
+};
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const titleCanvas = document.getElementById('titleCanvas');
+const titleCtx = titleCanvas.getContext('2d');
+
+function resizeCanvases() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    titleCanvas.width = window.innerWidth;
+    titleCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+const raindrops = Array.from({ length: 110 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    len: 12 + Math.random() * 14,
+    speedY: 550 + Math.random() * 250,
+    speedX: -140 - Math.random() * 60
+}));
+
+function drawPixelCharacter(c, x, y, dir, frame, hairColor, shirtColor, isPlayer = false) {
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    const bob = frame % 2 === 1 ? -2 : 0;
+
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.beginPath();
+    c.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#1c1917';
+    const legOffset = frame === 1 ? -3 : frame === 3 ? 3 : 0;
+    c.fillRect(-8, 6 + legOffset, 6, 8);
+    c.fillRect(2, 6 - legOffset, 6, 8);
+
+    c.fillStyle = shirtColor;
+    c.fillRect(-10, -8 + bob, 20, 16);
+    c.fillStyle = 'rgba(255,255,255,0.25)';
+    c.fillRect(-4, -8 + bob, 8, 5);
+
+    c.fillStyle = '#fed7aa';
+    c.fillRect(-9, -24 + bob, 18, 16);
+
+    c.fillStyle = hairColor;
+    c.fillRect(-10, -27 + bob, 20, 7);
+    if (dir !== 'up') {
+        c.fillRect(-10, -24 + bob, 3, 10);
+        c.fillRect(7, -24 + bob, 3, 10);
+    } else {
+        c.fillRect(-10, -24 + bob, 20, 14);
+    }
+
+    if (dir !== 'up') {
+        c.fillStyle = '#1c1917';
+        const eyeShift = dir === 'left' ? -3 : dir === 'right' ? 3 : 0;
+        c.fillRect(-5 + eyeShift, -16 + bob, 3, 4);
+        c.fillRect(3 + eyeShift, -16 + bob, 3, 4);
+    }
+
+    if (isPlayer) {
+        if (gameState.flags.hasLantern) {
+            c.fillStyle = '#d97706';
+            c.fillRect(10, -4 + bob, 6, 8);
+            c.fillStyle = '#fef08a';
+            c.fillRect(11, -2 + bob, 4, 4);
+        } else {
+            c.fillStyle = '#e0f2fe';
+            c.fillRect(10, -3 + bob, 4, 6);
+        }
+    }
+    c.restore();
+}
+
+function drawAvatarPortrait(speakerName) {
+    const ac = document.getElementById('avatarCanvas');
+    const actx = ac.getContext('2d');
+    actx.clearRect(0, 0, 64, 64);
+    actx.fillStyle = '#292524';
+    actx.fillRect(0, 0, 64, 64);
+
+    let hair = '#1c1917', shirt = '#0284c7';
+    if (speakerName.includes('張伯伯')) { hair = '#e5e7eb'; shirt = '#57534e'; }
+    else if (speakerName.includes('林小姐')) { hair = '#3f2e3e'; shirt = '#be185d'; }
+    else if (speakerName.includes('王先生')) { hair = '#1e293b'; shirt = '#1d4ed8'; }
+    else if (speakerName.includes('陳伯')) { hair = '#d1d5db'; shirt = '#78350f'; }
+    else if (speakerName.includes('系統') || speakerName.includes('線索')) {
+        drawPixelIcon(actx, 'paper', 64, 64);
+        return;
+    }
+
+    actx.save();
+    actx.translate(32, 46);
+    actx.scale(1.6, 1.6);
+    drawPixelCharacter(actx, 0, 0, 'down', 0, hair, shirt, false);
+    actx.restore();
+}
+
+function drawMajolicaTile(c, px, py, size) {
+    c.fillStyle = '#f5f5f4';
+    c.fillRect(px, py, size, size);
+    c.strokeStyle = '#0f766e';
+    c.lineWidth = 2;
+    c.strokeRect(px + 2, py + 2, size - 4, size - 4);
+    c.fillStyle = '#0d9488';
+    c.beginPath();
+    c.arc(px + size / 2, py + size / 2, size * 0.28, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#e11d48';
+    c.fillRect(px + size / 2 - 4, py + size / 2 - 4, 8, 8);
+    c.fillStyle = '#eab308';
+    c.fillRect(px + 5, py + 5, 5, 5);
+    c.fillRect(px + size - 10, py + 5, 5, 5);
+    c.fillRect(px + 5, py + size - 10, 5, 5);
+    c.fillRect(px + size - 10, py + size - 10, 5, 5);
+}
+
+function drawTile(c, type, col, row) {
+    const px = col * TILE_SIZE;
+    const py = row * TILE_SIZE;
+    if (type === 0) {
+        c.fillStyle = '#5c3a21';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.strokeStyle = '#3e2514';
+        c.lineWidth = 1;
+        c.strokeRect(px, py, TILE_SIZE, TILE_SIZE / 2);
+        c.strokeRect(px, py + TILE_SIZE / 2, TILE_SIZE, TILE_SIZE / 2);
+        c.fillStyle = 'rgba(255, 220, 180, 0.06)';
+        c.fillRect(px + 4, py + 4, TILE_SIZE - 8, 4);
+    } else if (type === 7) {
+        c.fillStyle = '#362214';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.strokeStyle = '#24150c';
+        c.lineWidth = 1;
+        c.strokeRect(px, py, TILE_SIZE, TILE_SIZE / 2);
+        c.strokeRect(px, py + TILE_SIZE / 2, TILE_SIZE, TILE_SIZE / 2);
+        c.fillStyle = 'rgba(255, 210, 160, 0.03)';
+        c.fillRect(px + 3, py + 3, TILE_SIZE - 6, 3);
+    } else if (type === 1) {
+        c.fillStyle = '#2d1a0e';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.fillStyle = '#452715';
+        c.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 10);
+        c.fillStyle = '#1e1008';
+        c.fillRect(px, py + TILE_SIZE - 8, TILE_SIZE, 8);
+    } else if (type === 2) {
+        drawMajolicaTile(c, px, py, TILE_SIZE);
+    } else if (type === 3) {
+        c.fillStyle = '#4d5d33';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.strokeStyle = '#293319';
+        c.lineWidth = 2;
+        c.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        c.fillStyle = 'rgba(255,255,255,0.05)';
+        for (let i = 4; i < TILE_SIZE; i += 6) {
+            c.fillRect(px + i, py + 3, 2, TILE_SIZE - 6);
+        }
+    } else if (type === 4) {
+        c.fillStyle = '#334155';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.fillStyle = '#475569';
+        c.fillRect(px + 3, py + 3, 18, 18);
+        c.fillRect(px + 25, py + 25, 18, 18);
+        c.fillStyle = '#1e293b';
+        c.fillRect(px + 25, py + 4, 18, 18);
+    } else if (type === 5) {
+        c.fillStyle = '#7f1d1d';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.strokeStyle = '#450a0a';
+        c.lineWidth = 2;
+        c.strokeRect(px, py, TILE_SIZE, TILE_SIZE / 2);
+        c.strokeRect(px + TILE_SIZE / 2, py + TILE_SIZE / 2, TILE_SIZE / 2, TILE_SIZE / 2);
+    } else if (type === 6) {
+        c.fillStyle = '#4c1414';
+        c.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        c.strokeStyle = '#2a0808';
+        c.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
+    }
+}
+
+function drawProp(c, prop, time) {
+    const px = prop.x * TILE_SIZE;
+    const py = prop.y * TILE_SIZE;
+    const pw = prop.w * TILE_SIZE;
+    const ph = prop.h * TILE_SIZE;
+
+    switch (prop.type) {
+        case 'bed':
+            c.fillStyle = '#78350f';
+            c.fillRect(px + 4, py + 4, pw - 8, ph - 6);
+            c.fillStyle = '#f5f5f4';
+            c.fillRect(px + 8, py + 8, 22, ph - 14);
+            c.fillStyle = '#1d4ed8';
+            c.fillRect(px + 32, py + 8, pw - 40, ph - 14);
+            break;
+        case 'desk':
+        case 'wooden_table':
+        case 'tea_table':
+            c.fillStyle = '#6b3e1e';
+            c.fillRect(px + 4, py + 6, pw - 8, ph - 10);
+            c.strokeStyle = '#3e2009';
+            c.lineWidth = 2;
+            c.strokeRect(px + 4, py + 6, pw - 8, ph - 10);
+            if (prop.type === 'tea_table') {
+                c.fillStyle = '#292524';
+                c.fillRect(px + pw / 2 - 18, py + ph / 2 - 12, 36, 24);
+                c.fillStyle = '#b45309';
+                c.beginPath();
+                c.arc(px + pw / 2, py + ph / 2, 7, 0, Math.PI * 2);
+                c.fill();
+            }
+            break;
+        case 'counter':
+            c.fillStyle = '#451a03';
+            c.fillRect(px, py + 8, pw, ph - 8);
+            c.fillStyle = '#92400e';
+            c.fillRect(px + 2, py + 4, pw - 4, 12);
+            break;
+        case 'lantern_prop':
+            if (!gameState.flags.hasLantern) {
+                const pulse = Math.sin(time * 5) * 3;
+                c.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                c.beginPath();
+                c.arc(px + 24, py + 24, 18 + pulse, 0, Math.PI * 2);
+                c.fill();
+                c.save();
+                c.translate(px + 8, py + 8);
+                drawPixelIcon(c, 'lantern', 32, 32);
+                c.restore();
+            }
+            break;
+        case 'registry_book':
+            c.fillStyle = '#fef3c7';
+            c.fillRect(px + 10, py + 12, 28, 22);
+            c.strokeStyle = '#78350f';
+            c.strokeRect(px + 10, py + 12, 28, 22);
+            c.fillStyle = '#1c1917';
+            c.fillRect(px + 23, py + 12, 2, 22);
+            break;
+        case 'luggage':
+            c.fillStyle = '#9a3412';
+            c.fillRect(px + 10, py + 14, 28, 22);
+            c.strokeStyle = '#fdba74';
+            c.strokeRect(px + 14, py + 14, 20, 22);
+            break;
+        case 'item_notebook':
+            if (!gameState.flags.gotNotebook) {
+                c.save(); c.translate(px + 10, py + 10); drawPixelIcon(c, 'notebook', 28, 28); c.restore();
+            }
+            break;
+        case 'item_glasses':
+            if (!gameState.flags.gotGlasses) {
+                c.save(); c.translate(px + 10, py + 10); drawPixelIcon(c, 'glasses', 28, 28); c.restore();
+            }
+            break;
+        case 'item_magnifier':
+            if (!gameState.flags.gotMagnifier) {
+                c.save(); c.translate(px + 10, py + 10); drawPixelIcon(c, 'magnifier', 28, 28); c.restore();
+            }
+            break;
+        case 'paper_scrap':
+            if (!gameState.flags.gotDiaryScrap) {
+                const glow = Math.sin(time * 4) * 0.25 + 0.75;
+                c.fillStyle = `rgba(254, 243, 199, ${glow})`;
+                c.fillRect(px + 14, py + 16, 18, 14);
+                c.strokeStyle = '#92400e';
+                c.strokeRect(px + 14, py + 16, 18, 14);
+            }
+            break;
+        case 'stairs_down':
+        case 'stairs_up':
+            c.fillStyle = '#291509';
+            c.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+            for (let i = 0; i < 6; i++) {
+                c.fillStyle = i % 2 === 0 ? '#78350f' : '#92400e';
+                c.fillRect(px + 8, py + 8 + i * 13, pw - 16, 10);
+            }
+            if (prop.glow) {
+                const alpha = 0.35 + Math.sin(time * 4) * 0.18;
+                c.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+                c.fillRect(px, py, pw, ph);
+            }
+            c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            c.fillRect(px + pw / 2 - 36, py - 20, 72, 18);
+            c.strokeStyle = '#fbbf24';
+            c.lineWidth = 1;
+            c.strokeRect(px + pw / 2 - 36, py - 20, 72, 18);
+            c.fillStyle = '#fef08a';
+            c.font = 'bold 12px DotGothic16, monospace';
+            c.textAlign = 'center';
+            c.fillText(prop.labelText || (prop.type === 'stairs_down' ? '▼ 下樓' : '▲ 上樓'), px + pw / 2, py - 7);
+            break;
+        case 'door_203':
+            c.fillStyle = 'rgba(16, 185, 129, 0.22)';
+            c.fillRect(px + 6, py + 6, pw - 12, ph - 12);
+            c.fillStyle = '#a7f3d0';
+            c.font = 'bold 12px monospace';
+            c.textAlign = 'center';
+            c.fillText('203', px + 24, py + 28);
+            break;
+        case 'door_201':
+        case 'door_202':
+            const unlocked = prop.type === 'door_201' ? gameState.flags.hasKey201 : gameState.flags.hasKey202;
+            c.fillStyle = unlocked ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.35)';
+            c.fillRect(px + 6, py + 6, pw - 12, ph - 12);
+            c.fillStyle = '#fef3c7';
+            c.font = 'bold 12px monospace';
+            c.textAlign = 'center';
+            c.fillText(prop.type === 'door_201' ? '201' : '202', px + 24, py + 28);
+            break;
+        case 'door_3f_gate':
+            if (!gameState.flags.shrineDoorUnlocked) {
+                c.fillStyle = '#334155';
+                c.fillRect(px, py + 12, pw, 20);
+                for (let gx = px + 8; gx < px + pw; gx += 14) {
+                    c.fillStyle = '#94a3b8';
+                    c.fillRect(gx, py + 6, 4, 32);
+                }
+            }
+            break;
+        case 'tea_jars':
+            const jarColors = ['#b91c1c', '#15803d', '#b45309', '#1d4ed8'];
+            for (let i = 0; i < 4; i++) {
+                c.fillStyle = jarColors[i];
+                c.beginPath();
+                c.arc(px + 24 + i * 44, py + 24, 14, 0, Math.PI * 2);
+                c.fill();
+                c.fillStyle = '#fef3c7';
+                c.fillRect(px + 18 + i * 44, py + 18, 12, 12);
+            }
+            break;
+        case 'tea_box':
+            c.fillStyle = gameState.flags.teaBoxUnlocked ? '#065f46' : '#78350f';
+            c.fillRect(px + 8, py + 10, 32, 28);
+            c.strokeStyle = '#fbbf24';
+            c.lineWidth = 2;
+            c.strokeRect(px + 8, py + 10, 32, 28);
+            break;
+        case 'iron_door':
+            c.fillStyle = gameState.flags.yardDoorUnlocked ? '#1e293b' : '#475569';
+            c.fillRect(px + 4, py + 4, pw - 8, ph - 8);
+            c.strokeStyle = '#94a3b8';
+            c.strokeRect(px + 4, py + 4, pw - 8, ph - 8);
+            c.fillStyle = '#f8fafc';
+            c.font = 'bold 12px monospace';
+            c.textAlign = 'center';
+            c.fillText('後院鐵門', px + pw / 2, py + 28);
+            break;
+        case 'altar_table':
+            c.fillStyle = '#7f1d1d';
+            c.fillRect(px + 4, py + 6, pw - 8, ph - 10);
+            c.strokeStyle = '#f59e0b';
+            c.lineWidth = 2;
+            c.strokeRect(px + 4, py + 6, pw - 8, ph - 10);
+            c.fillStyle = '#fbbf24';
+            c.beginPath();
+            c.arc(px + pw / 2, py + 26, 10, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#ef4444';
+            c.fillRect(px + 24, py + 16, 6, 16);
+            c.fillRect(px + pw - 30, py + 16, 6, 16);
+            break;
+        case 'calendar_prop':
+            c.fillStyle = '#fef2f2';
+            c.fillRect(px + 10, py + 10, 28, 30);
+            c.fillStyle = '#dc2626';
+            c.fillRect(px + 10, py + 10, 28, 8);
+            break;
+        case 'red_lantern':
+            c.fillStyle = 'rgba(239, 68, 68, 0.35)';
+            c.beginPath();
+            c.arc(px + 24, py + 24, 24, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#dc2626';
+            c.beginPath();
+            c.ellipse(px + 24, py + 24, 11, 14, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#fbbf24';
+            c.fillRect(px + 19, py + 9, 10, 3);
+            c.fillRect(px + 19, py + 36, 10, 3);
+            break;
+        case 'warehouse_gate':
+            c.fillStyle = '#334155';
+            c.fillRect(px, py, pw, ph);
+            for (let y = py + 8; y < py + ph; y += 12) {
+                c.fillStyle = '#1e293b';
+                c.fillRect(px + 4, y, pw - 8, 4);
+            }
+            c.strokeStyle = '#94a3b8';
+            c.lineWidth = 3;
+            c.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
+            c.fillStyle = '#fef08a';
+            c.font = 'bold 14px DotGothic16, monospace';
+            c.textAlign = 'center';
+            c.fillText('舊倉庫鐵捲門', px + pw / 2, py + ph / 2 + 5);
+            break;
+        case 'mining_tools':
+            c.fillStyle = '#57534e';
+            c.fillRect(px + 8, py + 12, pw - 16, ph - 20);
+            c.fillStyle = '#cbd5e1';
+            c.fillRect(px + 22, py + 24, 24, 4);
+            c.fillStyle = '#92400e';
+            c.fillRect(px + 32, py + 20, 4, 22);
+            c.fillStyle = '#64748b';
+            c.fillRect(px + 62, py + 28, 18, 16);
+            break;
+        case 'rain_gear':
+            c.fillStyle = '#d97706';
+            c.beginPath();
+            c.arc(px + 24, py + 24, 12, Math.PI, 0);
+            c.fill();
+            c.fillStyle = '#a16207';
+            c.fillRect(px + 54, py + 18, 20, 22);
+            break;
+        case 'back_door':
+            c.fillStyle = '#5c3a21';
+            c.fillRect(px + 6, py + 4, pw - 12, ph - 8);
+            c.strokeStyle = '#fbbf24';
+            c.lineWidth = 2;
+            c.strokeRect(px + 6, py + 4, pw - 12, ph - 8);
+            c.fillStyle = '#fef3c7';
+            c.font = 'bold 12px monospace';
+            c.textAlign = 'center';
+            c.fillText('回 1F', px + pw / 2, py + 28);
+            break;
+    }
+}
+
+function renderGame(dt, time) {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(0, 0, W, H);
+
+    const mapData = MAPS[gameState.currentMap];
+    if (!mapData) return;
+
+    const camX = Math.round(W / 2 - gameState.player.x);
+    const camY = Math.round(H / 2 - gameState.player.y);
+
+    ctx.save();
+    ctx.translate(camX, camY);
+
+    for (let r = 0; r < mapData.rows; r++) {
+        for (let c = 0; c < mapData.cols; c++) {
+            drawTile(ctx, mapData.grid[r][c], c, r);
+        }
+    }
+
+    for (const prop of mapData.props) {
+        drawProp(ctx, prop, time);
+    }
+
+    if (gameState.currentMap === '2F' && !gameState.flags.hasLantern) {
+        const guidePoints = [
+            { x: 12.5, y: 7.5 }, { x: 12.5, y: 6.2 }, { x: 10.5, y: 5.8 },
+            { x: 8.5, y: 5.8 }, { x: 6.5, y: 5.8 }, { x: 4.5, y: 5.8 },
+            { x: 3.0, y: 6.5 }, { x: 3.0, y: 8.0 }, { x: 3.0, y: 9.2 }
+        ];
+        guidePoints.forEach((pt, idx) => {
+            const pulse = 0.35 + Math.sin(time * 4 - idx * 0.6) * 0.25;
+            ctx.fillStyle = `rgba(253, 224, 71, ${pulse})`;
+            ctx.beginPath();
+            ctx.arc(pt.x * TILE_SIZE, pt.y * TILE_SIZE, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    for (const npc of mapData.npcs) {
+        drawPixelCharacter(ctx, npc.x, npc.y, 'down', 0, npc.color, npc.shirt, false);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(npc.x - 42, npc.y - 46, 84, 16);
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 11px DotGothic16, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(npc.name.split(' ')[0], npc.x, npc.y - 34);
+    }
+
+    drawPixelCharacter(
+        ctx, gameState.player.x, gameState.player.y, gameState.player.dir,
+        Math.floor(gameState.player.frame), '#1c1917', '#0284c7', true
+    );
+
+    const nearTarget = getNearestInteractable();
+    if (nearTarget) {
+        const bounce = Math.sin(time * 8) * 3;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(gameState.player.x, gameState.player.y - 42 + bounce, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1c1917';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', gameState.player.x, gameState.player.y - 37 + bounce);
+    }
+
+    ctx.restore();
+
+    if (mapData.ambientColor) {
+        ctx.fillStyle = mapData.ambientColor;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    const lightRadius = gameState.flags.hasLantern ? Math.min(W, H) * 0.48 : Math.min(W, H) * 0.25;
+    const flicker = Math.sin(time * 14) * 3 + Math.cos(time * 9) * 2;
+    const rOuter = Math.max(115, lightRadius + flicker);
+    const rInner = rOuter * 0.34;
+
+    const grad = ctx.createRadialGradient(W / 2, H / 2, rInner, W / 2, H / 2, rOuter);
+    if (gameState.flags.hasLantern) {
+        grad.addColorStop(0, 'rgba(255, 230, 165, 0.02)');
+        grad.addColorStop(0.55, 'rgba(24, 15, 6, 0.38)');
+        grad.addColorStop(1, 'rgba(4, 6, 12, 0.88)');
+    } else {
+        grad.addColorStop(0, 'rgba(220, 240, 255, 0.02)');
+        grad.addColorStop(0.55, 'rgba(8, 12, 22, 0.56)');
+        grad.addColorStop(1, 'rgba(3, 5, 10, 0.92)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (gameState.currentMap === '2F') {
+        const stairWorldX = 3 * TILE_SIZE;
+        const stairWorldY = 10 * TILE_SIZE;
+        const screenStairX = stairWorldX + camX;
+        const screenStairY = stairWorldY + camY;
+        const stairGlow = ctx.createRadialGradient(screenStairX, screenStairY, 8, screenStairX, screenStairY, 95);
+        stairGlow.addColorStop(0, 'rgba(253, 224, 71, 0.38)');
+        stairGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = stairGlow;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    renderRain(ctx, W, H, dt);
+}
+
+function renderRain(c, W, H, dt) {
+    c.save();
+    c.strokeStyle = 'rgba(226, 232, 240, 0.32)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    for (const drop of raindrops) {
+        drop.x += drop.speedX * dt;
+        drop.y += drop.speedY * dt;
+        if (drop.y > H) { drop.y = -20; drop.x = Math.random() * (W + 200); }
+        if (drop.x < -50) { drop.x = W + 20; }
+        c.moveTo(drop.x, drop.y);
+        c.lineTo(drop.x - 5, drop.y + drop.len);
+    }
+    c.stroke();
+    c.restore();
+}
+
+function renderTitleBuilding(dt, time) {
+    const W = titleCanvas.width;
+    const H = titleCanvas.height;
+    titleCtx.clearRect(0, 0, W, H);
+    renderRain(titleCtx, W, H, dt);
+}
+
+const keysPressed = {};
+window.addEventListener('keydown', (e) => {
+    keysPressed[e.code] = true;
+    if (gameState.screen === 'playing') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+            if (!document.getElementById('dialogue-modal').classList.contains('hidden')) {
+                advanceDialogue();
+            } else if (!isAnyModalOpen()) {
+                handleInteract();
+            }
+        } else if (e.code === 'Escape') {
+            togglePauseModal();
+        } else if (e.code === 'KeyB') {
+            toggleBagModal();
+        }
+    }
+});
+window.addEventListener('keyup', (e) => {
+    keysPressed[e.code] = false;
+});
+
+const joystickZone = document.getElementById('joystick-zone');
+const joystickKnob = document.getElementById('joystick-knob');
+let joyActive = false;
+let joyVec = { x: 0, y: 0 };
+
+function updateJoystick(clientX, clientY) {
+    const rect = joystickZone.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const maxDist = rect.width * 0.35;
+    let dx = clientX - centerX;
+    let dy = clientY - centerY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxDist) {
+        dx = (dx / dist) * maxDist;
+        dy = (dy / dist) * maxDist;
+    }
+    joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyVec.x = dist > 8 ? dx / maxDist : 0;
+    joyVec.y = dist > 8 ? dy / maxDist : 0;
+}
+
+function resetJoystick() {
+    joyActive = false;
+    joyVec = { x: 0, y: 0 };
+    joystickKnob.style.transform = 'translate(0px, 0px)';
+}
+
+joystickZone.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); sfx.init(); joyActive = true;
+    joystickZone.setPointerCapture(e.pointerId);
+    updateJoystick(e.clientX, e.clientY);
+});
+joystickZone.addEventListener('pointermove', (e) => { if (joyActive) updateJoystick(e.clientX, e.clientY); });
+joystickZone.addEventListener('pointerup', resetJoystick);
+joystickZone.addEventListener('pointercancel', resetJoystick);
+
+let autoWalkTarget = null;
+let autoTriggerCooldown = 0;
+
+canvas.addEventListener('pointerdown', (e) => {
+    if (gameState.screen !== 'playing' || gameState.isPaused || isAnyModalOpen()) return;
+    sfx.init();
+    const rect = canvas.getBoundingClientRect();
+    const camX = Math.round(canvas.width / 2 - gameState.player.x);
+    const camY = Math.round(canvas.height / 2 - gameState.player.y);
+    const worldX = (e.clientX - rect.left) - camX;
+    const worldY = (e.clientY - rect.top) - camY;
+    if (Math.hypot(worldX - gameState.player.x, worldY - gameState.player.y) < 85 && getNearestInteractable()) {
+        handleInteract();
+        return;
+    }
+    autoWalkTarget = { x: worldX, y: worldY };
+});
+
+let pendingFloorAction = null;
+function askFloorConfirm(message, iconType, onConfirm) {
+    pendingFloorAction = onConfirm;
+    autoWalkTarget = null;
+    autoTriggerCooldown = 1.2;
+    document.getElementById('floor-confirm-text').textContent = message;
+    drawPixelIcon(document.getElementById('floor-confirm-canvas').getContext('2d'), iconType, 48, 48);
+    document.getElementById('floor-confirm-modal').classList.remove('hidden');
+}
+
+document.getElementById('btn-floor-yes').addEventListener('click', () => {
+    sfx.playClick();
+    document.getElementById('floor-confirm-modal').classList.add('hidden');
+    if (pendingFloorAction) {
+        const cb = pendingFloorAction;
+        pendingFloorAction = null;
+        cb();
+    }
+});
+
+document.getElementById('btn-floor-no').addEventListener('click', () => {
+    sfx.playClick();
+    document.getElementById('floor-confirm-modal').classList.add('hidden');
+    pendingFloorAction = null;
+    const dy = gameState.player.dir === 'down' ? -14 : gameState.player.dir === 'up' ? 14 : 0;
+    const dx = gameState.player.dir === 'right' ? -14 : gameState.player.dir === 'left' ? 14 : 0;
+    if (canMoveTo(gameState.player.x + dx, gameState.player.y + dy)) {
+        gameState.player.x += dx;
+        gameState.player.y += dy;
+    }
+    autoTriggerCooldown = 1.2;
+});
+
+function canMoveTo(nx, ny) {
+    const mapData = MAPS[gameState.currentMap];
+    const halfW = 8, halfH = 8;
+    const points = [
+        { x: nx - halfW, y: ny - halfH }, { x: nx + halfW, y: ny - halfH },
+        { x: nx - halfW, y: ny + halfH }, { x: nx + halfW, y: ny + halfH }
+    ];
+    for (const pt of points) {
+        const col = Math.floor(pt.x / TILE_SIZE);
+        const row = Math.floor(pt.y / TILE_SIZE);
+        if (row < 0 || row >= mapData.rows || col < 0 || col >= mapData.cols) return false;
+        const tile = mapData.grid[row][col];
+        if (tile === 1 || tile === 5) return false;
+        for (const prop of mapData.props) {
+            if (prop.type === 'door_201' && !gameState.flags.hasKey201 && col === prop.x && row === prop.y) return false;
+            if (prop.type === 'door_202' && !gameState.flags.hasKey202 && col === prop.x && row === prop.y) return false;
+            if (prop.type === 'door_3f_gate' && !gameState.flags.shrineDoorUnlocked && col >= prop.x && col < prop.x + prop.w && row === prop.y) return false;
+            if (prop.solid && col >= prop.x && col < prop.x + prop.w && row >= prop.y && row < prop.y + prop.h) return false;
+        }
+    }
+    return true;
+}
+
+function checkAutoStairTrigger() {
+    if (autoTriggerCooldown > 0) return;
+    const mapData = MAPS[gameState.currentMap];
+    const pCol = Math.floor(gameState.player.x / TILE_SIZE);
+    const pRow = Math.floor(gameState.player.y / TILE_SIZE);
+    for (const prop of mapData.props) {
+        if (!prop.id) continue;
+        if (!(prop.id.startsWith('stairs_') || prop.id === 'yard_to_1f')) continue;
+        if (pCol >= prop.x && pCol < prop.x + prop.w && pRow >= prop.y && pRow < prop.y + prop.h) {
+            autoWalkTarget = null;
+            interactWithProp(prop.id);
+            break;
+        }
+    }
+}
+
+function updatePlayerMovement(dt) {
+    if (autoTriggerCooldown > 0) autoTriggerCooldown -= dt;
+    if (gameState.screen !== 'playing' || gameState.isPaused || isAnyModalOpen()) {
+        gameState.player.moving = false;
+        gameState.player.frame = 0;
+        autoWalkTarget = null;
+        return;
+    }
+
+    let vx = joyVec.x, vy = joyVec.y;
+    if (keysPressed['KeyW'] || keysPressed['ArrowUp']) vy -= 1;
+    if (keysPressed['KeyS'] || keysPressed['ArrowDown']) vy += 1;
+    if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) vx -= 1;
+    if (keysPressed['KeyD'] || keysPressed['ArrowRight']) vx += 1;
+
+    if (Math.hypot(vx, vy) > 0.05) {
+        autoWalkTarget = null;
+    } else if (autoWalkTarget) {
+        const dx = autoWalkTarget.x - gameState.player.x;
+        const dy = autoWalkTarget.y - gameState.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 8) { vx = dx / dist; vy = dy / dist; }
+        else { autoWalkTarget = null; }
+    }
+
+    const len = Math.hypot(vx, vy);
+    if (len > 0.05) {
+        vx /= Math.max(1, len);
+        vy /= Math.max(1, len);
+        gameState.player.dir = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
+        const nextX = gameState.player.x + vx * gameState.player.speed * dt;
+        const nextY = gameState.player.y + vy * gameState.player.speed * dt;
+        const movedX = canMoveTo(nextX, gameState.player.y);
+        if (movedX) gameState.player.x = nextX;
+        const movedY = canMoveTo(gameState.player.x, nextY);
+        if (movedY) gameState.player.y = nextY;
+        if (!movedX && !movedY) autoWalkTarget = null;
+
+        gameState.player.moving = true;
+        gameState.player.frame = (gameState.player.frame + dt * 9) % 4;
+        gameState.stepSoundTimer -= dt;
+        if (gameState.stepSoundTimer <= 0) { sfx.playStep(); gameState.stepSoundTimer = 0.28; }
+        checkAutoStairTrigger();
+    } else {
+        gameState.player.moving = false;
+        gameState.player.frame = 0;
+    }
+
+    const near = getNearestInteractable();
+    const btnInteract = document.getElementById('btn-interact');
+    const interactLabel = document.getElementById('interact-label');
+    const interactIconCanvas = document.createElement('canvas');
+    interactIconCanvas.width = 32; interactIconCanvas.height = 32;
+    interactIconCanvas.className = 'w-7 h-7 sm:w-8 sm:h-8';
+    const interactIconContainer = document.getElementById('interact-icon');
+    interactIconContainer.innerHTML = '';
+    interactIconContainer.appendChild(interactIconCanvas);
+
+    if (near) {
+        btnInteract.classList.remove('opacity-75');
+        btnInteract.classList.add('border-amber-300', 'bg-amber-900/90', 'scale-105');
+        interactLabel.textContent = near.label || '調查';
+        drawPixelIcon(interactIconCanvas.getContext('2d'), near.iconType || 'search', 32, 32);
+    } else {
+        btnInteract.classList.add('opacity-75');
+        btnInteract.classList.remove('border-amber-300', 'bg-amber-900/90', 'scale-105');
+        interactLabel.textContent = '調查';
+        drawPixelIcon(interactIconCanvas.getContext('2d'), 'search', 32, 32);
+    }
+}
+
+let dialogueQueue = [];
+let dialogueCallback = null;
+
+function isAnyModalOpen() {
+    const modals = ['dialogue-modal', 'item-modal', 'bag-modal', 'pause-modal', 'floor-confirm-modal', 'keypad-modal', 'rubbing-modal'];
+    return modals.some(id => !document.getElementById(id).classList.contains('hidden'));
+}
+
+function startDialogue(lines, onComplete = null) {
+    dialogueQueue = [...lines];
+    dialogueCallback = onComplete;
+    document.getElementById('dialogue-modal').classList.remove('hidden');
+    advanceDialogue();
+}
+
+function advanceDialogue() {
+    sfx.playClick();
+    if (dialogueQueue.length === 0) {
+        document.getElementById('dialogue-modal').classList.add('hidden');
+        if (dialogueCallback) { const cb = dialogueCallback; dialogueCallback = null; cb(); }
+        return;
+    }
+    const current = dialogueQueue.shift();
+    document.getElementById('dialogue-speaker').textContent = current.speaker;
+    document.getElementById('dialogue-text').textContent = current.text;
+    drawAvatarPortrait(current.speaker);
+}
+
+document.getElementById('btn-dialogue-next').addEventListener('click', advanceDialogue);
+
+function giveItem(itemId, customMsg = null) {
+    if (!gameState.inventory.includes(itemId)) {
+        gameState.inventory.push(itemId);
+        updateBagBadge();
+    }
+    sfx.playItemGet();
+    showItemModal(itemId, customMsg);
+}
+
+function showItemModal(itemId, customMsg = null) {
+    const item = ITEMS_DB[itemId];
+    if (!item) return;
+    drawPixelIcon(document.getElementById('item-modal-canvas').getContext('2d'), item.icon, 64, 64, item.keyColor || '#fbbf24');
+    document.getElementById('item-modal-title').textContent = item.name;
+    document.getElementById('item-modal-desc').textContent = customMsg || item.desc;
+    document.getElementById('item-modal').classList.remove('hidden');
+}
+
+document.getElementById('btn-close-item-modal').addEventListener('click', () => {
+    sfx.playClick();
+    document.getElementById('item-modal').classList.add('hidden');
+    updateObjectiveHUD();
+});
+
+function getNearestInteractable() {
+    const mapData = MAPS[gameState.currentMap];
+    const px = gameState.player.x, py = gameState.player.y;
+    let best = null, bestDist = 74;
+
+    for (const npc of mapData.npcs) {
+        const d = Math.hypot(px - npc.x, py - npc.y);
+        if (d < bestDist) { bestDist = d; best = { kind: 'npc', data: npc, label: '對話', iconType: 'talk' }; }
+    }
+
+    for (const prop of mapData.props) {
+        if (!prop.id) continue;
+        if (prop.id === 'counter_lantern' && gameState.flags.hasLantern) continue;
+        if (prop.id === 'item201' && gameState.flags.gotNotebook) continue;
+        if (prop.id === 'item202' && gameState.flags.gotGlasses) continue;
+        if (prop.id === 'item301' && gameState.flags.gotMagnifier) continue;
+        if (prop.id === 'diary_scrap' && gameState.flags.gotDiaryScrap) continue;
+
+        const cx = (prop.x + prop.w / 2) * TILE_SIZE;
+        const cy = (prop.y + prop.h / 2) * TILE_SIZE;
+        const d = Math.hypot(px - cx, py - cy);
+        if (d < bestDist + (prop.w > 1 ? 16 : 0)) {
+            bestDist = d;
+            let label = '調查', iconType = 'search';
+            if (prop.id.includes('stairs') || prop.id === 'yard_to_1f') { label = '移動'; iconType = 'stairs'; }
+            else if (prop.id.startsWith('item') || prop.id === 'counter_lantern' || prop.id === 'diary_scrap') { label = '拾取'; iconType = 'bag'; }
+            best = { kind: 'prop', data: prop, label, iconType };
+        }
+    }
+    return best;
+}
+
+function handleInteract() {
+    sfx.init();
+    const target = getNearestInteractable();
+    if (!target) return;
+    if (target.kind === 'npc') interactWithNPC(target.data.id);
+    else if (target.kind === 'prop') interactWithProp(target.data.id);
+}
+
+document.getElementById('btn-interact').addEventListener('click', handleInteract);
+
+function interactWithNPC(npcId) {
+    const f = gameState.flags;
+    if (npcId === 'zhang') {
+        if (!f.metZhang) {
+            f.metZhang = true; f.hasKey202 = true;
+            startDialogue([{ speaker: '張伯伯 (202房客)', text: '哎呀，突然停電，我這把老骨頭不敢摸黑上樓。年輕人，能幫我去 202 房桌邊拿一下『老花眼鏡』嗎？鑰匙給你，麻煩你了。' }], () => {
+                giveItem('key202', '你從張伯伯手中接過了【202 號房鑰匙】！現在可以打開二樓的 202 檜木房了。');
+            });
+        } else if (f.gotGlasses && !f.returnedGlasses) {
+            f.returnedGlasses = true;
+            startDialogue([{ speaker: '張伯伯 (202房客)', text: '太感謝你了！戴上眼鏡清楚多了。你問茶室的茶罐？那是陳伯父親當年收藏的高山老茶，罐身貼著年份數字！' }], () => updateObjectiveHUD());
+        } else if (f.returnedGlasses) {
+            startDialogue([{ speaker: '張伯伯 (202房客)', text: '這孩子重情重義，這麼晚還冒著颱風雨跑出去，一定有什麼急事罷……有點擔心他呀……' }]);
+        } else {
+            startDialogue([{ speaker: '張伯伯 (202房客)', text: '202 房就在二樓走廊中間，我的老花眼鏡就放在書桌上，拜託你了年輕人。' }]);
+        }
+    } else if (npcId === 'lin') {
+        if (!f.metLin) {
+            f.metLin = true; f.hasKey201 = true;
+            startDialogue([{ speaker: '林小姐 (201房客)', text: '我是來做地方文史田野調查的，敝姓林。我的『調查筆記』忘在 201 房桌上，如果你要上樓的話方便順便幫我拿下來嗎？' }], () => {
+                giveItem('key201', '你從林小姐手中接過了【201 號房鑰匙】！現在可以進入二樓的 201 山景房。');
+            });
+        } else if (f.gotNotebook && !f.returnedNotebook) {
+            f.returnedNotebook = true; f.hasPencil = true;
+            const lines = [{ speaker: '林小姐 (201房客)', text: '謝謝你幫我拿下來！這本筆記對我的口述歷史研究非常重要。' }];
+            lines.push({ speaker: '林小姐 (201房客)', text: '……你要借鉛筆拓印櫃台的《住宿登記簿》嗎？當然沒問題，這支素描鉛筆借你！' });
+            startDialogue(lines, () => giveItem('pencil', '你向林小姐借到了【素描鉛筆】！快去調查 1F 櫃台的《住宿登記簿》，塗抹紙面拓印壓痕吧！'));
+        } else if (f.returnedNotebook) {
+            startDialogue([{ speaker: '林小姐 (201房客)', text: '用我借你的素描鉛筆在櫃台《住宿登記簿》上輕輕塗抹，應該就能讓壓痕字跡浮現出來了！' }]);
+        } else {
+            startDialogue([{ speaker: '林小姐 (201房客)', text: '201 房在二樓走廊最左側，鑰匙已經給你了，麻煩幫我拿桌上的調查筆記喔。' }]);
+        }
+    } else if (npcId === 'wang') {
+        if (!f.metWang) {
+            f.metWang = true;
+            startDialogue([{ speaker: '王先生 (301房客)', text: '我是古物修復師，今晚住在三樓。如果要上樓的話，請順便幫我拿一下 301 房的『放大鏡』，非常感謝。' }], () => updateObjectiveHUD());
+        } else if (f.gotMagnifier && !f.talkedWangWithMagnifier) {
+            f.talkedWangWithMagnifier = true;
+            startDialogue([{ speaker: '王先生 (301房客)', text: '太好了，這就是我的高倍放大鏡！用放大鏡仔細看 3F 神明廳花磚背面的微刻字跡與農民曆紅字日期，就能打開供桌暗格！' }], () => updateObjectiveHUD());
+        } else if (f.talkedWangWithMagnifier) {
+            startDialogue([{ speaker: '王先生 (301房客)', text: '三樓神明廳供桌旁有一本老農民曆，拿著放大鏡去檢視上面的紅字日期吧！' }]);
+        } else {
+            startDialogue([{ speaker: '王先生 (301房客)', text: '通往三樓的樓梯柵門似乎鎖住了，或許鑰匙就藏在一樓茶室裡？' }]);
+        }
+    }
+}
+
+function interactWithProp(propId) {
+    const f = gameState.flags;
+    if (propId === 'stairs_2f_to_1f') {
+        askFloorConfirm('你即將前往一樓', 'stairs', () => switchMap('1F', 3 * TILE_SIZE + 24, 8 * TILE_SIZE + 12));
+    } else if (propId === 'stairs_1f_to_2f') {
+        askFloorConfirm('你即將前往二樓', 'stairs', () => switchMap('2F', 3 * TILE_SIZE + 24, 8 * TILE_SIZE + 12));
+    } else if (propId === 'stairs_2f_to_3f') {
+        if (!f.shrineDoorUnlocked) {
+            autoTriggerCooldown = 1.2;
+            startDialogue([{ speaker: '主角', text: '通往三樓的木柵門上著鎖，需要【神明廳鐵門鑰匙】才能打開。' }]);
+        } else {
+            askFloorConfirm('你即將前往三樓', 'stairs', () => switchMap('3F', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
+        }
+    } else if (propId === 'stairs_3f_to_2f') {
+        askFloorConfirm('你即將前往二樓', 'stairs', () => switchMap('2F', 7 * TILE_SIZE + 24, 8 * TILE_SIZE + 12));
+    } else if (propId === 'yard_iron_door') {
+        if (!f.yardDoorUnlocked) {
+            if (gameState.inventory.includes('warehouseKey')) {
+                askFloorConfirm('你即將前往後院雨棚', 'stairs', () => {
+                    f.yardDoorUnlocked = true; sfx.playUnlock();
+                    startDialogue([{ speaker: '系統', text: '你用鑰匙打開了通往後院雨棚的鐵門！外頭風雨交加，紅燈籠在風中搖曳……' }], () => switchMap('YARD', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
+                });
+            } else {
+                startDialogue([{ speaker: '主角', text: '通往後院的厚重鐵門從裡面反鎖了，必須先找到倉庫與後院的備用鑰匙才行。' }]);
+            }
+        } else {
+            askFloorConfirm('你即將前往後院雨棚', 'stairs', () => switchMap('YARD', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
+        }
+    } else if (propId === 'yard_to_1f') {
+        askFloorConfirm('你即將前往一樓', 'stairs', () => switchMap('1F', 16 * TILE_SIZE + 24, 10 * TILE_SIZE + 12));
+    } else if (propId === 'door201' && !f.hasKey201) {
+        startDialogue([{ speaker: '主角', text: '201 號房（山景房）的門鎖著，先去一樓大廳問問林小姐吧。' }]);
+    } else if (propId === 'door202' && !f.hasKey202) {
+        startDialogue([{ speaker: '主角', text: '202 號房（檜木房）的門鎖著，先去一樓大廳問問張伯伯吧。' }]);
+    } else if (propId === 'gate3f' && !f.shrineDoorUnlocked) {
+        startDialogue([{ speaker: '主角', text: '通往三樓樓梯的鐵柵門鎖住了，鑰匙似乎在 1F 茶室的木盒裡。' }]);
+    } else if (propId === 'luggage201' || propId === 'luggage202') {
+        startDialogue([{ speaker: '系統', text: '這是房客的私人行李，請保持禮貌不要亂翻。' }]);
+    } else if (propId === 'item201') {
+        f.gotNotebook = true; giveItem('notebook', '你幫林小姐拿到了【田野調查筆記】！快下樓交還給她吧。');
+    } else if (propId === 'item202') {
+        f.gotGlasses = true; giveItem('glasses', '你幫張伯伯拿到了【老花眼鏡】！快下樓交還給他吧。');
+    } else if (propId === 'diary_scrap') {
+        f.gotDiaryScrap = true;
+        giveItem('diaryScrap', '你在二樓走廊地板撿到一張陳伯慌張跑過時掉落的【父親日記殘頁】！\n\n「民國■■年■月■■日，夜雨。風聲鶴唳，恐難倖免。我已將所有書信與名冊封入鐵盒，藏於後院舊倉暗格……」');
+    } else if (propId === 'counter_lantern') {
+        f.hasLantern = true; giveItem('lantern', '你提起了櫃台上的復古煤油燈，周圍頓時明亮許多！（照明範圍大幅擴大）');
+    } else if (propId === 'registry_book') {
+        if (f.rubbingDone) showItemModal('rubbingResult');
+        else if (f.hasPencil) openRubbingMiniGame();
+        else {
+            startDialogue([
+                { speaker: '系統', text: '這是一本《住宿登記簿》，最後幾頁空白紙被人急忙撕走了，下一頁留有很深的壓痕。' },
+                { speaker: '主角', text: '老闆陳伯不見人影……如果能找到「鉛筆」塗抹壓痕，應該就能看清楚他剛才寫下了什麼！' }
+            ]);
+        }
+    } else if (propId === 'lobby_tiles') {
+        startDialogue([{ speaker: '主角', text: '大廳牆面鑲嵌著色彩斑斕的台灣傳統老花磚，即使在煤油燈微光下也顯得格外典雅。' }]);
+    } else if (propId === 'tea_jars') {
+        startDialogue([
+            { speaker: '系統', text: '茶室架上整齊擺放著四個老茶罐，罐身分別貼著手寫標籤：\n【置茶：9】、【奉茶：3】、【溫壺：1】、【沖泡：5】' },
+            { speaker: '主角', text: '這四個數字似乎對應著傳統泡茶的先後順序……' }
+        ]);
+    } else if (propId === 'tea_box') {
+        if (f.teaBoxUnlocked) {
+            startDialogue([{ speaker: '系統', text: '茶室木盒已經打開了，裡面原本放著【神明廳鐵門鑰匙】。' }]);
+        } else {
+            openKeypadLock('茶室百年檜木盒', '提示：依照正確泡茶順序排列茶罐年份數字', '1953', () => {
+                f.teaBoxUnlocked = true; f.shrineDoorUnlocked = true; sfx.playUnlock();
+                startDialogue([{ speaker: '系統', text: '喀噠一聲，木盒打開了！你獲得了【神明廳鐵門鑰匙】！（2F 通往 3F 的樓梯柵門已可開啟）' }], () => giveItem('shrineKey'));
+            });
+        }
+    } else if (propId === 'item301') {
+        f.gotMagnifier = true; giveItem('magnifier', '你幫王先生拿到了【古物放大鏡】！');
+    } else if (propId === 'shrine_tiles') {
+        if (!f.gotMagnifier) startDialogue([{ speaker: '系統', text: '神明廳牆上鑲嵌著精美的台灣老花磚，但光線太暗看不清細節，需要放大鏡。' }]);
+        else startDialogue([{ speaker: '系統', text: '透過王先生的放大鏡，你看見老花磚背面刻著細小的家族堂號與「護佑平安」字樣，視線順勢落向一旁的紅字農民曆。' }]);
+    } else if (propId === 'shrine_calendar') {
+        if (!f.gotMagnifier) {
+            startDialogue([{ speaker: '系統', text: '牆上鑲嵌著精美的台灣老花磚與一本泛黃的紅字農民曆，但光線太暗看不清細節，需要放大鏡。' }]);
+        } else {
+            f.calendarInspected = true; sfx.playItemGet();
+            startDialogue([
+                { speaker: '系統', text: '透過【古物放大鏡】，你看清泛黃農民曆被紅筆圈起並停留在「五月十七日（0517）」那一頁！' },
+                { speaker: '主角', text: '0517……這應該就是供桌暗格的密碼！' }
+            ], () => updateObjectiveHUD());
+        }
+    } else if (propId === 'shrine_altar') {
+        if (f.altarUnlocked) {
+            startDialogue([{ speaker: '系統', text: '供桌暗格已經打開，你已經取得了【後院倉庫備用鑰匙】。' }]);
+        } else {
+            openKeypadLock('神明廳供桌暗格', '提示：用放大鏡觀察農民曆上的紅字日期（4位數）', '0517', () => {
+                f.altarUnlocked = true; sfx.playUnlock();
+                startDialogue([
+                    { speaker: '系統', text: '暗格彈開！你獲得了【後院倉庫備用鑰匙】！' },
+                    { speaker: '主角', text: '陳伯不知道怎麼了，一直沒有回來……，快下樓去後院倉庫找他吧！' }
+                ], () => giveItem('warehouseKey'));
+            });
+        }
+    } else if (propId === 'miner_tools') {
+        startDialogue([{ speaker: '系統', text: '雨棚下堆放著早年阿里山林業與礦工留下的十字鎬、舊油燈與麻繩，訴說著山城的歲月。' }]);
+    } else if (propId === 'rain_gear') {
+        startDialogue([{ speaker: '系統', text: '牆邊掛著幾件傳統蓑衣與斗笠，其中一件雨衣不見了——看來陳伯就是穿著它冒雨衝進後院的。' }]);
+    } else if (propId === 'warehouse_gate') {
+        if (!gameState.inventory.includes('warehouseKey')) {
+            startDialogue([{ speaker: '主角', text: '倉庫電動鐵捲門因為停電死死卡住了，必須使用備用機械鑰匙才能手動拉開！' }]);
+        } else {
+            f.rescuedChen = true; sfx.playUnlock();
+            startDialogue([
+                { speaker: '系統', text: '你插入【後院倉庫備用鑰匙】用力轉動，伴隨著沉重的金屬摩擦聲，終於合力拉開了因斷電卡死的鐵門！' },
+                { speaker: '民宿老闆・陳伯', text: '太好了……謝謝你！停電後電動門鎖死了，手機又沒訊號，我差點以為出不去了……' },
+                { speaker: '民宿老闆・陳伯', text: '（陳伯懷裡緊緊抱著一個生鏽的鐵盒，看上去有些哀傷）\n原來我的父親是白色恐怖時期的政治受難者啊……總以為那些事離自己很遙遠呢……' }
+            ], () => triggerEnding(true));
+        }
+    }
+}
+
+function switchMap(mapKey, spawnX, spawnY) {
+    sfx.playStep();
+    autoTriggerCooldown = 0.65;
+    autoWalkTarget = null;
+    gameState.currentMap = mapKey;
+    gameState.player.x = spawnX;
+    gameState.player.y = spawnY;
+    document.getElementById('hud-location').textContent = MAPS[mapKey].name;
+    updateObjectiveHUD();
+}
+
+function updateObjectiveHUD() {
+    const f = gameState.flags;
+    let obj = '下樓前往 1F 大廳查看停電情況';
+    if (f.rescuedChen) obj = '已成功救出陳伯！';
+    else if (gameState.inventory.includes('warehouseKey')) obj = '前往 1F 右下方鐵門，進入後院倉庫救出陳伯';
+    else if (f.shrineDoorUnlocked && !f.gotMagnifier) obj = '前往 3F 301 房幫王先生拿取【古物放大鏡】';
+    else if (f.gotMagnifier && !f.calendarInspected) obj = '用放大鏡調查 3F 神明廳的紅字農民曆';
+    else if (f.calendarInspected && !f.altarUnlocked) obj = '解開 3F 神明廳供桌暗格密碼';
+    else if (f.rubbingDone && !f.teaBoxUnlocked) obj = '前往 1F 茶室，依「溫、置、沖、奉」解開木盒';
+    else if (f.hasPencil && !f.rubbingDone) obj = '調查 1F 櫃台《住宿登記簿》，用鉛筆拓印壓痕';
+    else if ((f.hasKey201 && !f.gotNotebook) || (f.hasKey202 && !f.gotGlasses)) obj = '前往 2F 客房幫房客拿取委託物品';
+    else if ((f.gotNotebook && !f.returnedNotebook) || (f.gotGlasses && !f.returnedGlasses)) obj = '返回 1F 大廳將物品交還給房客';
+    else if (gameState.currentMap === '1F') obj = '調查 1F 櫃台並與三位房客對話詢問線索';
+    document.getElementById('hud-objective').textContent = `目標：${obj}`;
+}
+
+const rubbingCanvas = document.getElementById('rubbingCanvas');
+const rCtx = rubbingCanvas.getContext('2d');
+let isDrawingRubbing = false;
+let rubbingGrid = [];
+const RUB_COLS = 17, RUB_ROWS = 10;
+
+function openRubbingMiniGame() {
+    document.getElementById('rubbing-modal').classList.remove('hidden');
+    rubbingGrid = Array(RUB_COLS * RUB_ROWS).fill(false);
+    document.getElementById('rubbing-progress-bar').style.width = '0%';
+    document.getElementById('rubbing-percent').textContent = '0%';
+    rCtx.fillStyle = '#f5ead6';
+    rCtx.fillRect(0, 0, rubbingCanvas.width, rubbingCanvas.height);
+    rCtx.strokeStyle = '#d6c3a5';
+    rCtx.lineWidth = 1;
+    for (let y = 30; y < 200; y += 28) {
+        rCtx.beginPath(); rCtx.moveTo(15, y); rCtx.lineTo(325, y); rCtx.stroke();
+    }
+    rCtx.fillStyle = 'rgba(180, 160, 130, 0.18)';
+    rCtx.font = 'bold 20px "Noto Serif TC", serif';
+    rCtx.textAlign = 'center';
+    rCtx.fillText('溫壺 → 置茶 → 沖泡 → 奉茶', 170, 82);
+    rCtx.fillText('後院舊倉庫！', 170, 138);
+}
+
+function handleRubMove(clientX, clientY) {
+    if (!isDrawingRubbing || gameState.flags.rubbingDone) return;
+    const rect = rubbingCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (rubbingCanvas.width / rect.width);
+    const y = (clientY - rect.top) * (rubbingCanvas.height / rect.height);
+
+    rCtx.save();
+    rCtx.fillStyle = 'rgba(45, 42, 38, 0.28)';
+    for (let i = 0; i < 6; i++) {
+        rCtx.fillRect(x + (Math.random() - 0.5) * 26, y + (Math.random() - 0.5) * 18, 8, 3);
+    }
+    rCtx.beginPath(); rCtx.arc(x, y, 22, 0, Math.PI * 2); rCtx.clip();
+    rCtx.fillStyle = '#1c1917';
+    rCtx.font = 'bold 20px "Noto Serif TC", serif';
+    rCtx.textAlign = 'center';
+    rCtx.fillText('溫壺 → 置茶 → 沖泡 → 奉茶', 170, 82);
+    rCtx.fillStyle = '#7f1d1d';
+    rCtx.fillText('後院舊倉庫！', 170, 138);
+    rCtx.restore();
+
+    const cellW = rubbingCanvas.width / RUB_COLS, cellH = rubbingCanvas.height / RUB_ROWS;
+    for (let r = 0; r < RUB_ROWS; r++) {
+        for (let c = 0; c < RUB_COLS; c++) {
+            if (Math.hypot((c + 0.5) * cellW - x, (r + 0.5) * cellH - y) < 28) {
+                rubbingGrid[r * RUB_COLS + c] = true;
+            }
+        }
+    }
+
+    const pct = Math.min(100, Math.round((rubbingGrid.filter(Boolean).length / rubbingGrid.length) * 100));
+    document.getElementById('rubbing-progress-bar').style.width = `${pct}%`;
+    document.getElementById('rubbing-percent').textContent = `${pct}%`;
+
+    if (pct >= 90 && !gameState.flags.rubbingDone) {
+        gameState.flags.rubbingDone = true;
+        sfx.playItemGet();
+        setTimeout(() => {
+            document.getElementById('rubbing-modal').classList.add('hidden');
+            startDialogue([
+                { speaker: '系統', text: '壓痕逐漸浮現出一行字：\n陳伯的字跡：「溫壺→置茶→沖泡→奉茶\n後院舊倉庫！」' },
+                { speaker: '主角', text: '原來陳伯是去後院倉庫了！而「溫壺→置茶→沖泡→奉茶」應該就是茶室機關的提示！' }
+            ], () => giveItem('rubbingResult'));
+        }, 450);
+    }
+}
+
+rubbingCanvas.addEventListener('pointerdown', (e) => { isDrawingRubbing = true; rubbingCanvas.setPointerCapture(e.pointerId); handleRubMove(e.clientX, e.clientY); });
+rubbingCanvas.addEventListener('pointermove', (e) => { handleRubMove(e.clientX, e.clientY); });
+rubbingCanvas.addEventListener('pointerup', () => { isDrawingRubbing = false; });
+rubbingCanvas.addEventListener('pointercancel', () => { isDrawingRubbing = false; });
+document.getElementById('btn-close-rubbing').addEventListener('click', () => { sfx.playClick(); document.getElementById('rubbing-modal').classList.add('hidden'); });
+
+let keypadInput = '', keypadExpected = '', keypadSuccessCallback = null;
+function openKeypadLock(title, hint, expectedCode, onSuccess) {
+    keypadInput = ''; keypadExpected = expectedCode; keypadSuccessCallback = onSuccess;
+    document.getElementById('keypad-title').textContent = title;
+    document.getElementById('keypad-hint').textContent = hint;
+    document.getElementById('keypad-feedback').textContent = '';
+    updateKeypadDisplay();
+    document.getElementById('keypad-modal').classList.remove('hidden');
+}
+function updateKeypadDisplay() {
+    document.getElementById('keypad-display').textContent = keypadInput.padEnd(4, '_').split('').join(' ');
+}
+document.querySelectorAll('.keypad-num').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        sfx.playClick();
+        if (keypadInput.length < 4) { keypadInput += btn.dataset.num; updateKeypadDisplay(); document.getElementById('keypad-feedback').textContent = ''; }
+    });
+});
+document.getElementById('keypad-clear').addEventListener('click', () => { sfx.playClick(); keypadInput = ''; updateKeypadDisplay(); document.getElementById('keypad-feedback').textContent = ''; });
+document.getElementById('keypad-submit').addEventListener('click', () => {
+    if (keypadInput === keypadExpected) {
+        document.getElementById('keypad-modal').classList.add('hidden');
+        if (keypadSuccessCallback) keypadSuccessCallback();
+    } else {
+        sfx.playError();
+        document.getElementById('keypad-feedback').textContent = '密碼錯誤，鎖頭沒有反應！';
+        keypadInput = '';
+        updateKeypadDisplay();
+    }
+});
+document.getElementById('btn-close-keypad').addEventListener('click', () => { sfx.playClick(); document.getElementById('keypad-modal').classList.add('hidden'); });
+
+function updateBagBadge() { document.getElementById('bag-count').textContent = gameState.inventory.length; }
+function toggleBagModal() {
+    const bagModal = document.getElementById('bag-modal');
+    if (bagModal.classList.contains('hidden')) {
+        if (isAnyModalOpen()) return;
+        sfx.playClick(); renderBagGrid(); bagModal.classList.remove('hidden');
+    } else {
+        sfx.playClick(); bagModal.classList.add('hidden');
+    }
+}
+function renderBagGrid() {
+    const grid = document.getElementById('bag-grid');
+    grid.innerHTML = '';
+    for (const id of gameState.inventory) {
+        const item = ITEMS_DB[id];
+        if (!item) continue;
+        const card = document.createElement('button');
+        card.className = 'rpg-btn p-3 rounded flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer';
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 48; iconCanvas.height = 48; iconCanvas.className = 'w-11 h-11';
+        drawPixelIcon(iconCanvas.getContext('2d'), item.icon, 48, 48, item.keyColor || '#fbbf24');
+        const labelEl = document.createElement('span');
+        labelEl.className = 'text-xs sm:text-sm font-bold text-amber-200 line-clamp-1';
+        labelEl.textContent = item.name;
+        card.appendChild(iconCanvas); card.appendChild(labelEl);
+        card.addEventListener('click', () => { sfx.playClick(); showItemModal(id); });
+        grid.appendChild(card);
+    }
+}
+document.getElementById('btn-bag').addEventListener('click', toggleBagModal);
+document.getElementById('btn-close-bag').addEventListener('click', toggleBagModal);
+
+function togglePauseModal() {
+    const pauseModal = document.getElementById('pause-modal');
+    if (pauseModal.classList.contains('hidden')) {
+        if (isAnyModalOpen()) return;
+        sfx.playClick(); gameState.isPaused = true; pauseModal.classList.remove('hidden');
+    } else {
+        sfx.playClick(); gameState.isPaused = false; pauseModal.classList.add('hidden');
+    }
+}
+document.getElementById('btn-pause').addEventListener('click', togglePauseModal);
+document.getElementById('btn-resume-game').addEventListener('click', togglePauseModal);
+document.getElementById('btn-restart-game').addEventListener('click', () => { sfx.playClick(); resetFullGame(); });
+document.getElementById('btn-settle-now').addEventListener('click', () => {
+    sfx.playClick(); document.getElementById('pause-modal').classList.add('hidden'); triggerEnding(gameState.flags.rescuedChen);
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && gameState.screen === 'playing' && !gameState.isPaused) {
+        gameState.isPaused = true; document.getElementById('pause-modal').classList.remove('hidden');
+    }
+});
+
+const PROLOGUE_STEPS = [
+    '你是一名遊客，來到阿里山的一棟百年檜木民宿「望霧居」住宿，沒想到恰巧遇見了颱風。',
+    '深夜雷雨交加，望霧居突然停電，整棟樓陷入漆黑。'
+];
+let prologueIdx = 0;
+
+document.getElementById('btn-start-game').addEventListener('click', () => {
+    sfx.init(); sfx.playClick();
+    document.getElementById('title-screen').classList.add('hidden');
+    const pScreen = document.getElementById('prologue-screen');
+    pScreen.classList.remove('hidden'); pScreen.style.opacity = '1';
+    prologueIdx = 0;
+    document.getElementById('prologue-text').textContent = PROLOGUE_STEPS[0];
+});
+
+document.getElementById('notebook-card').addEventListener('click', () => {
+    sfx.playClick();
+    prologueIdx++;
+    if (prologueIdx < PROLOGUE_STEPS.length) {
+        document.getElementById('prologue-text').textContent = PROLOGUE_STEPS[prologueIdx];
+        if (prologueIdx === PROLOGUE_STEPS.length - 1) {
+            document.getElementById('prologue-hint').textContent = '點擊進入停電的望霧居 ▼';
+        }
+    } else {
+        triggerLightningFlash();
+        const pScreen = document.getElementById('prologue-screen');
+        pScreen.style.opacity = '0';
+        setTimeout(() => { pScreen.classList.add('hidden'); startMainExploration(); }, 650);
+    }
+});
+
+function startMainExploration() {
+    gameState.screen = 'playing'; gameState.isPaused = false;
+    document.getElementById('game-hud').classList.remove('hidden');
+    updateBagBadge(); updateObjectiveHUD();
+    startDialogue([{ speaker: '主角', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
+}
+
+function triggerEnding(isTrueEnding) {
+    gameState.screen = 'ending'; gameState.isPaused = true;
+    document.getElementById('game-hud').classList.add('hidden');
+    document.getElementById('ending-screen').classList.remove('hidden');
+
+    const mins = Math.floor(gameState.timeLeft / 60).toString().padStart(2, '0');
+    const secs = Math.floor(gameState.timeLeft % 60).toString().padStart(2, '0');
+    document.getElementById('stat-time').textContent = `${mins}:${secs}`;
+    const keyItemsCount = gameState.inventory.filter(id => id !== 'phone').length;
+    document.getElementById('stat-items').textContent = `${keyItemsCount} / 11`;
+
+    if (isTrueEnding) {
+        document.getElementById('ending-badge').textContent = '結局達成・歷史重見天日';
+        document.getElementById('ending-title').textContent = '晨光中的望霧居';
+        document.getElementById('ending-story').textContent =
+            '黎明時分，颱風漸漸遠去，山城雲霧散開。三名房客與陳伯圍坐在大廳的燭光與晨曦中，靜靜讀著鐵盒裡泛黃卻溫暖的家書——那些曾被時代塵封、卻不該被遺忘的台灣記憶。\n\n—— 感謝遊玩《望霧居》 ——';
+        document.getElementById('stat-rank').textContent = gameState.timeLeft > 240 ? 'S 歷史見證者' : 'A 暖心旅人';
+        drawEndingIllustration(true);
+    } else {
+        document.getElementById('ending-badge').textContent = '探索結算・風雨未歇';
+        document.getElementById('ending-title').textContent = '黎明前的迷霧';
+        document.getElementById('ending-story').textContent =
+            '時間已經耗盡，或探索提前結束了。風雨依舊拍打著百年檜木窗櫺，後院舊倉庫裡的秘密與受困的陳伯仍在等待發現……\n\n';
+        document.getElementById('stat-rank').textContent = 'B 迷霧行者';
+        drawEndingIllustration(false);
+    }
+}
+
+function drawEndingIllustration(isDawn) {
+    const ec = document.getElementById('endingCanvas');
+    const ectx = ec.getContext('2d');
+    const W = ec.width, H = ec.height;
+    if (isDawn) {
+        const grad = ectx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#f59e0b'); grad.addColorStop(0.55, '#fde68a'); grad.addColorStop(1, '#78350f');
+        ectx.fillStyle = grad; ectx.fillRect(0, 0, W, H);
+        ectx.fillStyle = '#fffbeb'; ectx.beginPath(); ectx.arc(W / 2, H * 0.45, 36, 0, Math.PI * 2); ectx.fill();
+        ectx.fillStyle = '#451a03'; ectx.beginPath();
+        ectx.moveTo(0, H); ectx.lineTo(0, H * 0.65); ectx.lineTo(120, H * 0.42); ectx.lineTo(250, H * 0.68);
+        ectx.lineTo(340, H * 0.45); ectx.lineTo(W, H * 0.62); ectx.lineTo(W, H); ectx.fill();
+        drawPixelCharacter(ectx, 120, 145, 'right', 0, '#d1d5db', '#78350f', false);
+        drawPixelCharacter(ectx, 175, 148, 'right', 0, '#e5e7eb', '#57534e', false);
+        drawPixelCharacter(ectx, 225, 148, 'left', 0, '#3f2e3e', '#be185d', false);
+        drawPixelCharacter(ectx, 280, 145, 'left', 0, '#1e293b', '#1d4ed8', false);
+    } else {
+        ectx.fillStyle = '#0f172a'; ectx.fillRect(0, 0, W, H);
+        ectx.fillStyle = '#64748b'; ectx.font = '16px DotGothic16, monospace'; ectx.textAlign = 'center';
+        ectx.fillText('颱風夜的望霧居仍被濃霧籠罩……', W / 2, H / 2);
+    }
+}
+
+function resetFullGame() {
+    gameState.screen = 'playing'; gameState.isPaused = false; gameState.timeLeft = 600;
+    gameState.currentMap = '2F'; gameState.player.x = 13 * TILE_SIZE + 24; gameState.player.y = 8 * TILE_SIZE + 24;
+    gameState.player.dir = 'down'; gameState.inventory = ['phone'];
+    for (const k in gameState.flags) gameState.flags[k] = false;
+
+    ['pause-modal', 'floor-confirm-modal', 'ending-screen', 'bag-modal', 'item-modal', 'keypad-modal', 'rubbing-modal']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('game-hud').classList.remove('hidden');
+    document.getElementById('hud-location').textContent = MAPS['2F'].name;
+    updateBagBadge(); updateObjectiveHUD();
+    startDialogue([{ speaker: '主角', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
+}
+
+document.getElementById('btn-play-again').addEventListener('click', () => { sfx.playClick(); resetFullGame(); });
+
+function triggerLightningFlash() {
+    const flashEl = document.getElementById('lightning-flash');
+    flashEl.style.opacity = '0.88';
+    sfx.playThunder();
+    setTimeout(() => { flashEl.style.opacity = '0'; }, 100);
+}
+
+let lastTimestamp = performance.now();
+function gameLoop(now) {
+    const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+    lastTimestamp = now;
+    const time = now / 1000;
+
+    if (gameState.screen === 'title' || (gameState.screen === 'playing' && !gameState.isPaused)) {
+        gameState.lightningTimer -= dt;
+        if (gameState.lightningTimer <= 0) { triggerLightningFlash(); gameState.lightningTimer = 10; }
+    }
+
+    if (gameState.screen === 'title') {
+        renderTitleBuilding(dt, time);
+    } else if (gameState.screen === 'playing') {
+        if (!gameState.isPaused && !isAnyModalOpen()) {
+            gameState.timeLeft -= dt;
+            if (gameState.timeLeft <= 0) { gameState.timeLeft = 0; triggerEnding(false); }
+            const mins = Math.floor(gameState.timeLeft / 60).toString().padStart(2, '0');
+            const secs = Math.floor(gameState.timeLeft % 60).toString().padStart(2, '0');
+            const timerEl = document.getElementById('hud-timer');
+            timerEl.textContent = `${mins}:${secs}`;
+            if (gameState.timeLeft <= 60) timerEl.classList.add('text-rose-400', 'animate-pulse');
+            else timerEl.classList.remove('text-rose-400', 'animate-pulse');
+        }
+        updatePlayerMovement(dt);
+        renderGame(dt, time);
+    }
+    requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+    requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
