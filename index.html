@@ -176,7 +176,7 @@
                     <canvas id="avatarCanvas" width="64" height="64" class="w-full h-full"></canvas>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <div id="dialogue-speaker" class="text-amber-200 font-bold text-base sm:text-xl mb-1.5 tracking-wider">主角</div>
+                    <div id="dialogue-speaker" class="text-amber-200 font-bold text-base sm:text-xl mb-1.5 tracking-wider">你</div>
                     <div id="dialogue-text" class="text-white text-sm sm:text-lg leading-relaxed min-h-[60px] sm:min-h-[72px] whitespace-pre-line"></div>
                 </div>
             </div>
@@ -279,7 +279,7 @@
         <div class="rpg-box w-full max-w-md p-5 rounded-lg relative text-center">
             <button id="btn-close-rubbing" class="absolute top-3 right-3 w-8 h-8 bg-red-900/90 hover:bg-red-700 border border-amber-100 text-amber-100 font-bold rounded flex items-center justify-center cursor-pointer">×</button>
             <h3 class="text-lg sm:text-xl font-bold text-amber-200 mb-1">拓印《住宿登記簿》壓痕</h3>
-            <p class="text-xs sm:text-sm text-amber-100 mb-3">用滑鼠或手指在紙面上來回塗抹鉛筆碳粉（達 90% 顯現字跡）</p>
+            <p class="text-xs sm:text-sm text-amber-100 mb-3">請在紙面上來回塗抹鉛筆碳粉</p>
             <div class="relative w-full max-w-[340px] h-[200px] mx-auto border-4 border-amber-900/80 rounded overflow-hidden shadow-inner bg-[#f4e8d1]">
                 <canvas id="rubbingCanvas" width="340" height="200" class="w-full h-full cursor-crosshair"></canvas>
             </div>
@@ -307,7 +307,7 @@
                 </div>
                 <div class="bg-stone-900 border border-amber-200/30 p-2.5 rounded">
                     <div class="text-xs text-amber-100/80">關鍵線索</div>
-                    <div id="stat-items" class="text-base sm:text-xl font-bold text-emerald-300 mt-1">12 / 12</div>
+                    <div id="stat-items" class="text-base sm:text-xl font-bold text-emerald-300 mt-1">13 / 13</div>
                 </div>
                 <div class="bg-stone-900 border border-amber-200/30 p-2.5 rounded">
                     <div class="text-xs text-amber-100/80">探索評價</div>
@@ -471,39 +471,39 @@ const ITEMS_DB = {
         id: 'diaryScrap',
         name: '父親日記殘頁',
         icon: 'diary',
-        desc: '陳伯慌忙跑過 2F 走廊時掉落的泛黃日記殘頁：\n「民國四十一年五月夜雨，鹿窟與阿里山風聲鶴唳，恐難倖免。吾雖習聲樂與文學，然時代不容清白之身。已將所有家書、樂譜與名冊封入鐵盒，藏於後院舊倉暗格……」'
+        desc: '陳伯慌忙跑過 2F 走廊時掉落的泛黃日記殘頁：\n「民國四十一年五月夜雨，鹿窟與阿里山風聲鶴唳，恐難倖免。吾修習文學，然時代不容。已將所有家書與名冊封入鐵盒，藏於後院舊倉暗格……」'
     },
     redactedDocs: {
         id: 'redactedDocs',
         name: '遭塗抹的戶籍謄本與入山證',
         icon: 'redacted',
-        desc: '夾在陳伯父親遺物中的兩份泛黃公文書：\n1.《日治至戰後戶籍謄本》：父親的姓名與記事欄被濃黑墨水重重塗抹，側面蓋著紅色「行方不明（失蹤）」印戳。\n2.《山地入山許可證》：職業欄被改寫為「山區採茶工」，照片角印遭刮除——那是他為了不連累妻兒，親手抹去自己原本作家與音樂家身分的痕跡。'
+        desc: '夾在陳伯父親遺物中的兩份泛黃公文書：\n1.《日治至戰後戶籍謄本》：父親的姓名與記事欄被濃黑墨水重重塗抹，側面蓋著紅色「行方不明（失蹤）」印戳。\n2.《山地入山許可證》：職業欄被改寫為「山區採茶工」，照片角印遭刮除——'
     },
     teaManual: {
         id: 'teaManual',
         name: '製茶手札與《台灣文藝》殘篇',
         icon: 'sheet',
-        desc: '從 1F 茶室牆面手札與茶罐夾層整理的對照紀錄：\n【手札茶序對應】\n・第一道「溫壺」：取早春嫩芽【春茶】\n・第二道「置茶」：入寒霜採收【冬茶】\n・第三道「沖泡」：醒陳年舊甕【老茶】\n・第四道「奉茶」：敬炭火慢烘【焙火】\n\n（茶罐底部各自刻有四個年份數字，依茶序排列即為木盒密碼！）'
+        desc: '從 1F 茶室牆面手札與茶罐夾層整理的對照紀錄：\n【手札茶序對應】\n・第一道「溫壺」：取早春嫩芽【春茶】\n・第二道「置茶」：入寒霜採收【冬茶】\n・第三道「沖泡」：醒陳年舊甕【老茶】\n・第四道「奉茶」：敬炭火慢烘【焙火】\n\n'
     },
     shrineKey: {
         id: 'shrineKey',
-        name: '神明廳鐵門鑰匙與五線譜',
+        name: '神明廳鐵門鑰匙',
         icon: 'key',
         keyColor: '#94a3b8',
-        desc: '從 1F 茶室百年檜木盒取得的古老鑰匙，盒底還壓著半張手寫聲樂五線譜，譜面旁用小字寫著：「願此曲重見天日之時，山城已無夜半敲門聲。」可開啟 2F 通往 3F 的樓梯柵門。'
+        desc: '從 1F 茶室百年檜木盒取得的古老鑰匙，盒底還壓著半張手寫聲樂五線譜，譜面旁用小字寫著：「願此曲重見天日之時，城中已無夜半敲門之聲。」可開啟 2F 通往 3F 的樓梯柵門。'
     },
     magnifier: {
         id: 'magnifier',
-        name: '古物高倍放大鏡',
+        name: '高倍放大鏡',
         icon: 'magnifier',
-        desc: '王先生從 301 房託你拿取的黃銅高倍放大鏡，用來檢視 3F 神明廳花磚背面的微刻暗號與泛黃農民曆上的紅字日期。'
+        desc: '王先生從 301 房託你拿取的黃銅高倍放大鏡，可用來檢視 3F 神明廳花磚背面的微刻暗號與泛黃農民曆上的紅字日期。'
     },
     warehouseKey: {
         id: 'warehouseKey',
         name: '後院倉庫備用鑰匙',
         icon: 'key',
         keyColor: '#ef4444',
-        desc: '從 3F 神明廳供桌暗格（密碼 0517）找到的黃銅機械鑰匙！能手動拉開後院舊倉庫因斷電卡死的鐵門。'
+        desc: '從 3F 神明廳供桌暗格找到的黃銅鑰匙！能手動拉開後院舊倉庫因斷電卡死的鐵門。'
     }
 };
 
@@ -1668,13 +1668,13 @@ function interactWithNPC(npcId) {
         } else if (f.gotGlasses && !f.returnedGlasses) {
             f.returnedGlasses = true;
             const lines = [
-                { speaker: '張伯伯 (202房客)', text: '太感謝你了！戴上眼鏡清楚多了。你問茶室的茶罐？那是陳伯父親當年收藏的高山老茶，罐身貼著年份數字！' },
+                { speaker: '張伯伯 (202房客)', text: '太感謝你了！戴上眼鏡清楚多了。你問茶室的茶罐？那是阿文叔（陳伯父親）當年收藏的高山老茶，好多年了啊……' },
                 { speaker: '張伯伯 (202房客)', text: '（張伯伯壓低嗓音，神情凝重）這孩子重情重義，這麼晚還冒著颱風雨跑出去，一定有什麼急事罷……有點擔心他呀……' }
             ];
             if (f.gotDiaryScrap || f.gotRedactedDocs) {
                 lines.push({
                     speaker: '張伯伯 (202房客)',
-                    text: '……你手裡拿的泛黃紙頁，莫非是當年阿文先生的字跡？實不相瞞，民國四十一年封山清鄉那夜，正是我這個山區送糧交通員，親手幫他把鐵盒封進後院舊倉暗格的。茶室牆上那本《製茶手札》，記著他最講究的四道茶序……'
+                    text: '……你手裡拿的泛黃紙頁，莫非是當年阿文叔（陳伯父親）的字跡？實不相瞞，當年年封山清鄉那夜，正是我親手幫他把鐵盒封進後院舊倉暗格的。茶室牆上那本《製茶手札》，記著他最講究的四道茶序……'
                 });
             }
             startDialogue(lines, () => updateObjectiveHUD());
@@ -1698,13 +1698,13 @@ function interactWithNPC(npcId) {
         } else if (f.gotNotebook && !f.returnedNotebook) {
             f.returnedNotebook = true; f.hasPencil = true;
             const lines = [
-                { speaker: '林小姐 (201房客)', text: '謝謝你幫我拿下來！這本筆記裡夾著我從檔案局抄錄的戰後清鄉名冊，對還原這座山城的口述歷史非常重要。' }
+                { speaker: '林小姐 (201房客)', text: '謝謝你幫我拿下來！這本筆記裡夾著我從檔案局抄錄的戰後清鄉名冊，對還原口述歷史非常重要。' }
             ];
             if (f.gotDiaryScrap || f.gotRedactedDocs) {
                 f.analyzedRedactedDocs = true;
                 lines.push({
                     speaker: '林小姐 (201房客)',
-                    text: '等等——你撿到的這份《遭塗抹的戶籍謄本》與日記殘頁，上面被墨水塗黑的名字與『行方不明』印章，跟我名冊裡一位失蹤的台灣作家兼聲樂家完全吻合！當年他為了保護家人不被牽連，偽裝成採茶工隱居於此……'
+                    text: '等等——你撿到的這份《遭塗抹的戶籍謄本》與日記殘頁，上面被墨水塗黑的名字與『行方不明』印章，跟我名冊裡一位失蹤的台灣作家完全吻合！據傳當年他為了不被牽連，偽裝成採茶工躲藏隱居於此……'
                 });
             }
             lines.push({
@@ -1715,7 +1715,7 @@ function interactWithNPC(npcId) {
         } else if (f.gotRedactedDocs && !f.analyzedRedactedDocs) {
             f.analyzedRedactedDocs = true;
             startDialogue([
-                { speaker: '林小姐 (201房客)', text: '這份《遭塗抹的戶籍謄本與入山證》太關鍵了！民國四十一年五月戒嚴搜捕時，陳伯的父親親手塗黑自己的戶籍姓名、改持採茶工入山證，把禁書與家書全封進了後院舊倉！' }
+                { speaker: '林小姐 (201房客)', text: '《遭塗抹的戶籍謄本與入山證》……我知道了！我猜當年戒嚴搜捕時，陳伯的父親親手塗黑自己的戶籍姓名、改持採茶工入山證，把禁書與家書全封進了後院舊倉之中！' }
             ], () => updateObjectiveHUD());
         } else if (f.returnedNotebook) {
             startDialogue([
@@ -1723,7 +1723,7 @@ function interactWithNPC(npcId) {
             ]);
         } else {
             startDialogue([
-                { speaker: '林小姐 (201房客)', text: '201 房在二樓走廊最左側，鑰匙已經給你了，麻煩幫我拿桌上的調查筆記喔。' }
+                { speaker: '林小姐 (201房客)', text: '201 房在二樓走廊最左側，鑰匙已經給你了，麻煩幫我拿桌上的調查筆記喔，感謝你。' }
             ]);
         }
     } else if (npcId === 'wang') {
@@ -1759,7 +1759,7 @@ function interactWithProp(propId) {
     } else if (propId === 'stairs_2f_to_3f') {
         if (!f.shrineDoorUnlocked) {
             autoTriggerCooldown = 1.2;
-            startDialogue([{ speaker: '主角', text: '通往三樓的木柵門上著鎖，需要【神明廳鐵門鑰匙】才能打開。' }]);
+            startDialogue([{ speaker: '你', text: '通往三樓的木柵門上著鎖，需要【神明廳鐵門鑰匙】才能打開。' }]);
         } else {
             askFloorConfirm('你即將前往三樓', 'stairs', () => switchMap('3F', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
         }
@@ -1773,7 +1773,7 @@ function interactWithProp(propId) {
                     startDialogue([{ speaker: '系統', text: '你用鑰匙打開了通往後院雨棚的鐵門！外頭風雨交加，紅燈籠在風中搖曳……' }], () => switchMap('YARD', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
                 });
             } else {
-                startDialogue([{ speaker: '主角', text: '通往後院的厚重鐵門從裡面反鎖了，必須先找到倉庫與後院的備用鑰匙才行。' }]);
+                startDialogue([{ speaker: '你', text: '通往後院的厚重鐵門從裡面反鎖了，必須先找到倉庫與後院的備用鑰匙才行。' }]);
             }
         } else {
             askFloorConfirm('你即將前往後院雨棚', 'stairs', () => switchMap('YARD', 3 * TILE_SIZE + 24, 7 * TILE_SIZE + 12));
@@ -1781,11 +1781,11 @@ function interactWithProp(propId) {
     } else if (propId === 'yard_to_1f') {
         askFloorConfirm('你即將前往一樓', 'stairs', () => switchMap('1F', 16 * TILE_SIZE + 24, 10 * TILE_SIZE + 12));
     } else if (propId === 'door201' && !f.hasKey201) {
-        startDialogue([{ speaker: '主角', text: '201 號房（山景房）的門鎖著，先去一樓大廳問問林小姐吧。' }]);
+        startDialogue([{ speaker: '你', text: '201 號房（山景房）的門鎖著，先去一樓大廳問問林小姐吧。' }]);
     } else if (propId === 'door202' && !f.hasKey202) {
-        startDialogue([{ speaker: '主角', text: '202 號房（檜木房）的門鎖著，先去一樓大廳問問張伯伯吧。' }]);
+        startDialogue([{ speaker: '你', text: '202 號房（檜木房）的門鎖著，先去一樓大廳問問張伯伯吧。' }]);
     } else if (propId === 'gate3f' && !f.shrineDoorUnlocked) {
-        startDialogue([{ speaker: '主角', text: '通往三樓樓梯的鐵柵門鎖住了，鑰匙似乎在 1F 茶室的木盒裡。' }]);
+        startDialogue([{ speaker: '你', text: '通往三樓樓梯的鐵柵門鎖住了，鑰匙似乎在 1F 茶室的木盒裡。' }]);
     } else if (propId === 'luggage201' || propId === 'luggage202') {
         startDialogue([{ speaker: '系統', text: '這是房客的私人行李，請保持禮貌不要亂翻。' }]);
     } else if (propId === 'item201') {
@@ -1796,10 +1796,10 @@ function interactWithProp(propId) {
         giveItem('glasses', '你幫張伯伯拿到了【玳瑁框老花眼鏡】！快下樓交還給他吧。');
     } else if (propId === 'diary_scrap') {
         f.gotDiaryScrap = true;
-        giveItem('diaryScrap', '你在二樓走廊地板撿到一張陳伯慌張跑過時掉落的【父親日記殘頁】！\n\n「民國四十一年五月夜雨，鹿窟與阿里山風聲鶴唳，恐難倖免。吾雖習聲樂與文學，然時代不容清白之身。已將所有家書、樂譜與名冊封入鐵盒，藏於後院舊倉暗格……」');
+        giveItem('diaryScrap', '你在二樓走廊地板撿到一張陳伯慌張跑過時掉落的【父親日記殘頁】！\n\n「民國四十一年五月夜雨，鹿窟與阿里山風聲鶴唳，恐難倖免。吾修習文學，然時代不容。已將所有家書與名冊封入鐵盒，藏於後院舊倉暗格……」');
     } else if (propId === 'redacted_docs') {
         f.gotRedactedDocs = true;
-        giveItem('redactedDocs', '你在二樓走廊轉角撿到陳伯急奔時散落的【遭塗抹的戶籍謄本與入山證】！\n\n戸籍上的姓名被濃黑墨水塗抹並蓋上「行方不明」，入山許可證則被改填為「山區採茶工」。');
+        giveItem('redactedDocs', '你在二樓走廊轉角撿到陳伯急奔時散落的【遭塗抹的戶籍謄本與入山證】！\n\n戶籍上的姓名被濃黑墨水塗抹並蓋上「行方不明」，入山許可證則被改填為「山區採茶工」。');
     } else if (propId === 'counter_lantern') {
         f.hasLantern = true;
         giveItem('lantern', '你提起了櫃台上的黃銅煤油燈，周圍頓時明亮許多！（照明範圍大幅擴大）');
@@ -1807,7 +1807,7 @@ function interactWithProp(propId) {
         sfx.playRadioStatic();
         startDialogue([
             { speaker: '老舊真空管收音機', text: '「滋滋——本省山地戒嚴管制期間，凡私藏禁書、反動歌謠手稿或庇護在逃分子者，一經查獲嚴辦……」' },
-            { speaker: '主角', text: '這台老收音機在閃電打雷時會自己感應雜訊，彷彿還殘留著幾十年前戒嚴時期的空氣……' }
+            { speaker: '你', text: '這台老收音機在閃電打雷時會自己感應雜訊，彷彿還處於幾十年前戒嚴時期的時光……' }
         ]);
     } else if (propId === 'registry_book') {
         if (f.rubbingDone) showItemModal('rubbingResult');
@@ -1815,18 +1815,18 @@ function interactWithProp(propId) {
         else {
             startDialogue([
                 { speaker: '系統', text: '這是一本《住宿登記簿》，最後幾頁空白紙被人急忙撕走了，下一頁留有很深的壓痕。' },
-                { speaker: '主角', text: '老闆陳伯不見人影……如果能找到「鉛筆」塗抹壓痕，應該就能看清楚他剛才寫下了什麼！' }
+                { speaker: '你', text: '老闆陳伯不見人影……如果能找到「鉛筆」塗抹壓痕，應該就能看清楚他剛才寫下了什麼！' }
             ]);
         }
     } else if (propId === 'lobby_tiles') {
-        startDialogue([{ speaker: '主角', text: '大廳牆面鑲嵌著色彩斑斕的台灣傳統老花磚，即使在煤油燈微光下也顯得格外典雅。' }]);
+        startDialogue([{ speaker: '你', text: '大廳牆面鑲嵌著色彩斑斕的台灣傳統老花磚，即使在煤油燈微光下也顯得格外典雅。' }]);
     } else if (propId === 'tea_manual') {
         f.readTeaManual = true;
         giveItem('teaManual', '你翻開了茶室案頭的《製茶手札》，裡面夾著一片寫有《台灣文藝》殘句的書籤，並記載著家傳四道茶序：\n\n1. 溫壺 → 對應【春茶】\n2. 置茶 → 對應【冬茶】\n3. 沖泡 → 對應【老茶】\n4. 奉茶 → 對應【焙火】');
     } else if (propId === 'tea_jars') {
         startDialogue([
             { speaker: '系統', text: '茶室架上整齊擺放著四個老茶罐，正面貼著茶名，底部各刻著一個年份數字：\n・【冬茶】罐底刻字：9\n・【焙火】罐底刻字：3\n・【春茶】罐底刻字：1\n・【老茶】罐底刻字：5' },
-            { speaker: '主角', text: '若要將這四個數字排成正確密碼，得先對照《製茶手札》裡「溫壺 → 置茶 → 沖泡 → 奉茶」分別對應哪種茶！' }
+            { speaker: '你', text: '若要將這四個數字排成正確密碼，得先對照《製茶手札》裡「溫壺 → 置茶 → 沖泡 → 奉茶」分別對應哪種茶！' }
         ]);
     } else if (propId === 'tea_box') {
         if (f.teaBoxUnlocked) {
@@ -1841,7 +1841,7 @@ function interactWithProp(propId) {
         }
     } else if (propId === 'item301') {
         f.gotMagnifier = true;
-        giveItem('magnifier', '你幫王先生拿到了【古物高倍放大鏡】！');
+        giveItem('magnifier', '你幫王先生拿到了【高倍放大鏡】！');
     } else if (propId === 'shrine_tiles') {
         if (!f.gotMagnifier) {
             startDialogue([{ speaker: '系統', text: '神明廳牆上鑲嵌著精美的台灣老花磚，但光線太暗看不清細節，需要放大鏡。' }]);
@@ -1849,8 +1849,8 @@ function interactWithProp(propId) {
             f.tilesInspected = true;
             sfx.playItemGet();
             startDialogue([
-                { speaker: '系統', text: '透過王先生的放大鏡，你看見老花磚背面微刻著一顆「柿子（事事平安）」紋樣與一行小字：「家書藏於五月雨夜，見紅字而啟。」' },
-                { speaker: '主角', text: '「見紅字而啟」……是指神明廳供桌旁那本泛黃農民曆上的紅字日期！' }
+                { speaker: '系統', text: '透過王先生的放大鏡，你看見老花磚背面微刻著一顆「柿子」紋樣與一行小字：「家書藏於五月雨夜，見紅字而啟。」' },
+                { speaker: '你', text: '「見紅字而啟」……是指神明廳供桌旁那本泛黃農民曆上的紅字日期！' }
             ], () => updateObjectiveHUD());
         }
     } else if (propId === 'shrine_calendar') {
@@ -1859,8 +1859,8 @@ function interactWithProp(propId) {
         } else {
             f.calendarInspected = true; sfx.playItemGet();
             startDialogue([
-                { speaker: '系統', text: '透過【古物高倍放大鏡】，你看清泛黃農民曆被紅筆圈起並停留在「五月十七日（0517）・宜祭祀・忌遠行」那一頁！' },
-                { speaker: '主角', text: '0517……這應該就是供桌暗格的密碼！' }
+                { speaker: '系統', text: '透過【古物高倍放大鏡】，你看清泛黃農民曆被紅筆圈起並停留在「五月十七日・宜祭祀・忌遠行」那一頁！' },
+                { speaker: '你', text: '0517……這應該就是供桌暗格的密碼！' }
             ], () => updateObjectiveHUD());
         }
     } else if (propId === 'shrine_altar') {
@@ -1871,7 +1871,7 @@ function interactWithProp(propId) {
                 f.altarUnlocked = true; sfx.playUnlock();
                 startDialogue([
                     { speaker: '系統', text: '暗格彈開！你獲得了【後院倉庫備用鑰匙】！' },
-                    { speaker: '主角', text: '陳伯不知道怎麼了，一直沒有回來……，快下樓去後院倉庫找他吧！' }
+                    { speaker: '你', text: '陳伯不知道怎麼了，一直沒有回來……，快下樓去後院倉庫找他吧！' }
                 ], () => giveItem('warehouseKey'));
             });
         }
@@ -1881,14 +1881,14 @@ function interactWithProp(propId) {
         startDialogue([{ speaker: '系統', text: '牆邊掛著幾件傳統蓑衣與斗笠，其中一件雨衣不見了——看來陳伯就是穿著它冒雨衝進後院的。' }]);
     } else if (propId === 'warehouse_gate') {
         if (!gameState.inventory.includes('warehouseKey')) {
-            startDialogue([{ speaker: '主角', text: '倉庫電動鐵捲門因為停電死死卡住了，必須使用備用機械鑰匙才能手動拉開！' }]);
+            startDialogue([{ speaker: '你', text: '倉庫電動鐵捲門因為停電死死卡住了，必須使用備用機械鑰匙才能手動拉開！' }]);
         } else {
             f.rescuedChen = true; sfx.playUnlock();
             startDialogue([
                 { speaker: '系統', text: '你插入【後院倉庫備用鑰匙】用力轉動，伴隨著沉重的金屬摩擦聲，終於合力拉開了因斷電卡死的鐵門！' },
                 { speaker: '民宿老闆・陳伯', text: '太好了……謝謝你！停電後電動門鎖死了，手機又沒訊號，我差點以為出不去了……' },
                 { speaker: '民宿老闆・陳伯', text: '（陳伯懷裡緊緊抱著一個生鏽的鐵盒，看上去有些哀傷）\n原來我的父親是白色恐怖時期的政治受難者啊……總以為那些事離自己很遙遠呢……' },
-                { speaker: '民宿老闆・陳伯', text: '小時候我總怪父親沉默寡言、連戶籍上的名字都缺了一塊，從不肯帶我們下山。直到今晚打開這個鐵盒，看到他沒寄出的家書與樂譜手稿，我才明白……他抹去自己的名字，是為了讓我們能平平安安長大。' }
+                { speaker: '民宿老闆・陳伯', text: '小時候我總怪父親沉默寡言、從不肯帶我們下山。直到今晚打開這個鐵盒，看到他沒寄出的家書，我才明白……' }
             ], () => triggerEnding(true));
         }
     }
@@ -1987,7 +1987,7 @@ function handleRubMove(clientX, clientY) {
             document.getElementById('rubbing-modal').classList.add('hidden');
             startDialogue([
                 { speaker: '系統', text: '壓痕逐漸浮現出一行字：\n陳伯的字跡：「溫壺→置茶→沖泡→奉茶\n後院舊倉庫！」' },
-                { speaker: '主角', text: '原來陳伯是去後院倉庫了！而「溫壺→置茶→沖泡→奉茶」應該就是茶室機關的提示，去茶室翻翻《製茶手札》吧！' }
+                { speaker: '你', text: '原來陳伯是去後院倉庫了！而「溫壺→置茶→沖泡→奉茶」應該就是茶室機關的提示，去茶室翻翻《製茶手札》吧！' }
             ], () => giveItem('rubbingResult'));
         }, 450);
     }
@@ -2120,7 +2120,7 @@ function startMainExploration() {
     gameState.screen = 'playing'; gameState.isPaused = false;
     document.getElementById('game-hud').classList.remove('hidden');
     updateBagBadge(); updateObjectiveHUD();
-    startDialogue([{ speaker: '主角', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
+    startDialogue([{ speaker: '你', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
 }
 
 function triggerEnding(isTrueEnding) {
@@ -2131,21 +2131,45 @@ function triggerEnding(isTrueEnding) {
     const mins = Math.floor(gameState.timeLeft / 60).toString().padStart(2, '0');
     const secs = Math.floor(gameState.timeLeft % 60).toString().padStart(2, '0');
     document.getElementById('stat-time').textContent = `${mins}:${secs}`;
+    const totalClues = 13;
     const keyItemsCount = gameState.inventory.filter(id => id !== 'phone').length;
-    document.getElementById('stat-items').textContent = `${keyItemsCount} / 13`;
+    document.getElementById('stat-items').textContent = `${keyItemsCount} / ${totalClues}`;
+
+    const f = gameState.flags;
+    const unreturnedItems = [];
+    if (f.gotGlasses && !f.returnedGlasses) unreturnedItems.push('張伯伯的老花眼鏡');
+    if (f.gotNotebook && !f.returnedNotebook) unreturnedItems.push('林小姐的田野調查筆記');
 
     if (isTrueEnding) {
-        document.getElementById('ending-badge').textContent = '結局達成・歷史重見天日';
-        document.getElementById('ending-title').textContent = '晨光中的望霧居';
-        document.getElementById('ending-story').textContent =
-            '黎明時分，颱風漸漸遠去，山城雲霧散開。三名房客與陳伯圍坐在大廳的燭光與晨曦中，靜靜讀著鐵盒裡泛黃卻溫暖的家書、被時代禁錮的文學手稿與未曾唱完的五線譜。\n\n張伯伯紅著眼眶說出了當年護送鐵盒的往事，林小姐仔細抄錄下這段差點被抹去的口述記憶，王先生則輕撫著百年檜木樑柱與花磚——那些曾被時代塵封、卻不該被遺忘的台灣記憶，終於在晨光中重見天日。\n\n—— 感謝遊玩《望霧居》 ——';
-        document.getElementById('stat-rank').textContent = (gameState.timeLeft > 200 && keyItemsCount >= 11) ? 'S 歷史見證者' : 'A 暖心旅人';
+        if (keyItemsCount < Math.ceil(totalClues / 2)) {
+            document.getElementById('ending-badge').textContent = '結局達成・真相仍藏霧中';
+            document.getElementById('ending-title').textContent = '迷霧未散的黎明';
+            document.getElementById('ending-story').textContent =
+                '黎明時分，颱風漸漸遠去。雖然你趕在時間內拉開了倉庫鐵門、救出了受困的陳伯，但因為錯過了大半遺落在屋內的線索，眾人仍無法完全拼湊出陳伯父親當年的經過。\n\n陳伯緊抱著生鏽鐵盒望向窗外濃霧，看來這段塵封數十年的往事，還需要更多時間才能徹底水落石出……\n\n—— 感謝遊玩《望霧居》 ——';
+            document.getElementById('stat-rank').textContent = 'C 倉促破局者';
+        } else if (unreturnedItems.length > 0) {
+            document.getElementById('ending-badge').textContent = '結局達成・隨身物品未歸還';
+            document.getElementById('ending-title').textContent = '晨光中的些許遺憾';
+            document.getElementById('ending-story').textContent =
+                `黎明時分，颱風漸漸遠去，山城雲霧散開。你成功救出了受困的陳伯，眾人圍坐在大廳的燭光與晨曦中，靜靜讀著鐵盒裡泛黃卻溫暖的家書與五線譜。\n\n正當張伯伯想看清信紙上的小字、林小姐想提筆抄錄口述歷史時，你摸了摸隨身背包，才赫然想起自己拿了【${unreturnedItems.join('與')}】卻忘了交還給對方！在眾人略帶困惑的目光中，你連忙紅著臉把物品遞了過去，讓這場晨光多了一絲尷尬的小插曲。\n\n—— 感謝遊玩《望霧居》 ——`;
+            document.getElementById('stat-rank').textContent = 'B+ 健忘的過客';
+        } else {
+            document.getElementById('ending-badge').textContent = '結局達成・歷史重見天日';
+            document.getElementById('ending-title').textContent = '晨光中的望霧居';
+            document.getElementById('ending-story').textContent =
+                '黎明時分，颱風漸漸遠去，山城雲霧散開。三名房客與陳伯圍坐在大廳的燭光與晨曦中，靜靜讀著鐵盒裡泛黃卻溫暖的家書、被時代禁錮的文學手稿與未曾唱完的曲譜。\n\n張伯伯紅著眼眶說出了當年護送鐵盒的往事，林小姐仔細抄錄下這段差點被抹去的口述記憶，王先生則輕撫著百年檜木樑柱與花磚——那些曾被時代塵封、卻不該被遺忘的台灣記憶，終於在晨光中重見天日。\n\n—— 感謝遊玩《望霧居》 ——';
+            document.getElementById('stat-rank').textContent = (gameState.timeLeft > 200 && keyItemsCount >= 11) ? 'S 歷史見證者' : 'A 暖心旅人';
+        }
         drawEndingIllustration(true);
     } else {
         document.getElementById('ending-badge').textContent = '探索結算・風雨未歇';
         document.getElementById('ending-title').textContent = '黎明前的迷霧';
+        let extraNote = '';
+        if (unreturnedItems.length > 0) {
+            extraNote = `\n（背包裡還留著未歸還的【${unreturnedItems.join('、')}】……）`;
+        }
         document.getElementById('ending-story').textContent =
-            '時間已經耗盡，或探索提前結束了。風雨依舊拍打著百年檜木窗櫺，後院舊倉庫裡的秘密與受困的陳伯仍在等待發現……\n\n';
+            `時間已經耗盡，或探索提前結束了。風雨依舊拍打著百年檜木窗櫺，後院舊倉庫裡的秘密與受困的陳伯仍在等待發現……${extraNote}\n\n`;
         document.getElementById('stat-rank').textContent = 'B 迷霧行者';
         drawEndingIllustration(false);
     }
@@ -2186,7 +2210,7 @@ function resetFullGame() {
     document.getElementById('game-hud').classList.remove('hidden');
     document.getElementById('hud-location').textContent = MAPS['2F'].name;
     updateBagBadge(); updateObjectiveHUD();
-    startDialogue([{ speaker: '主角', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
+    startDialogue([{ speaker: '你', text: '怎麼突然停電了……手機只剩下20%，先下去一樓大廳看看情況吧。' }]);
 }
 
 document.getElementById('btn-play-again').addEventListener('click', () => { sfx.playClick(); resetFullGame(); });
@@ -2250,3 +2274,4 @@ window.onload = function () {
 </script>
 </body>
 </html>
+
