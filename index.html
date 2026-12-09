@@ -2272,6 +2272,46 @@ window.onload = function () {
     requestAnimationFrame(gameLoop);
 };
 </script>
+    <script>
+  let isPlaying = false;
+
+  function playSuspenseDrone() {
+    if (isPlaying) return;
+    isPlaying = true;
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+
+    // 建立兩個微幅失諧的低頻音波，產生不安與懸疑的共鳴感
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.value = 55;   // 低音 A1
+    osc2.frequency.value = 56.5; // 些微頻率差製造不和諧的震動感
+
+    // 加上低通濾波器讓聲音變得深沉悶響
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 180;
+
+    gainNode.gain.value = 0.15; // 控制音量大小
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    osc1.start();
+    osc2.start();
+  }
+
+  // 使用者點擊或觸碰網頁任何地方即啟動懸疑音效
+  document.addEventListener('click', playSuspenseDrone, { once: true });
+  document.addEventListener('touchstart', playSuspenseDrone, { once: true });
+</script>
 </body>
 </html>
 
