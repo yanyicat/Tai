@@ -2273,44 +2273,131 @@ window.onload = function () {
 };
 </script>
     <script>
-  let isPlaying = false;
+class GentlePianoBGM {
+    constructor(audioEngine) {
+        this.sfx = audioEngine;
+        this.isPlaying = false;
+        this.stepIndex = 0;
+        this.timerId = null;
+        // 柔和懷舊鋼琴進行（C大調 / A小調 抒情分解與旋律，頻率 Hz）
+        this.pattern = [
+            { note: 261.63, dur: 1.4, vel: 0.045 }, // C4
+            { note: 392.00, dur: 1.1, vel: 0.032 }, // G4
+            { note: 493.88, dur: 1.2, vel: 0.035 }, // B4
+            { note: 329.63, dur: 1.4, vel: 0.040 }, // E4
+            { note: 220.00, dur: 1.4, vel: 0.045 }, // A3
+            { note: 329.63, dur: 1.1, vel: 0.032 }, // E4
+            { note: 440.00, dur: 1.2, vel: 0.035 }, // A4
+            { note: 293.66, dur: 1.4, vel: 0.038 }, // D4
+            { note: 174.61, dur: 1.4, vel: 0.045 }, // F3
+            { note: 261.63, dur: 1.1, vel: 0.032 }, // C4
+            { note: 392.00, dur: 1.2, vel: 0.035 }, // G4
+            { note: 349.23, dur: 1.4, vel: 0.038 }, // F4
+            { note: 196.00, dur: 1.4, vel: 0.045 }, // G3
+            { note: 293.66, dur: 1.1, vel: 0.032 }, // D4
+            { note: 392.00, dur: 1.2, vel: 0.035 }, // G4
+            { note: 329.63, dur: 1.6, vel: 0.036 }  // E4
+        ];
+    }
 
-  function playSuspenseDrone() {
-    if (isPlaying) return;
-    isPlaying = true;
+    playPianoNote(freq, duration, velocity) {
+        if (!this.sfx || this.sfx.isMuted || !this.sfx.ctx) return;
+        const ctx = this.sfx.ctx;
+        if (ctx.state === 'suspended') return;
 
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioContext();
+        try {
+            const now = ctx.currentTime;
+            // 主音（柔和正弦波）+ 泛音（三角波低音量），模擬溫暖鋼琴音色
+            const oscMain = ctx.createOscillator();
+            const oscHarm = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
 
-    // 建立兩個微幅失諧的低頻音波，產生不安與懸疑的共鳴感
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gainNode = ctx.createGain();
+            oscMain.type = 'sine';
+            oscMain.frequency.setValueAtTime(freq, now);
 
-    osc1.type = 'sawtooth';
-    osc2.type = 'triangle';
-    osc1.frequency.value = 55;   // 低音 A1
-    osc2.frequency.value = 56.5; // 些微頻率差製造不和諧的震動感
+            oscHarm.type = 'triangle';
+            oscHarm.frequency.setValueAtTime(freq * 2, now);
 
-    // 加上低通濾波器讓聲音變得深沉悶響
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 180;
+            const harmGain = ctx.createGain();
+            harmGain.gain.setValueAtTime(0.14, now);
 
-    gainNode.gain.value = 0.15; // 控制音量大小
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1350, now);
+            filter.frequency.exponentialRampToValueAtTime(420, now + duration);
 
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gainNode);
-    gainNode.connect(ctx.destination);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(velocity, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    osc1.start();
-    osc2.start();
-  }
+            oscMain.connect(filter);
+            oscHarm.connect(harmGain);
+            harmGain.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
 
-  // 使用者點擊或觸碰網頁任何地方即啟動懸疑音效
-  document.addEventListener('click', playSuspenseDrone, { once: true });
-  document.addEventListener('touchstart', playSuspenseDrone, { once: true });
+            oscMain.start(now);
+            oscHarm.start(now);
+            oscMain.stop(now + duration + 0.05);
+            oscHarm.stop(now + duration + 0.05);
+        } catch (e) {}
+    }
+
+    start() {
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        const tick = () => {
+            if (!this.isPlaying) return;
+            const item = this.pattern[this.stepIndex % this.pattern.length];
+            this.playPianoNote(item.note, item.dur, item.vel);
+            this.stepIndex++;
+            this.timerId = setTimeout(tick, 680);
+        };
+        tick();
+    }
+
+    stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+        }
+    }
+}
+
+const bgm = new GentlePianoBGM(typeof sfx !== 'undefined' ? sfx : null);
+
+setInterval(() => {
+    if (typeof gameState === 'undefined' || typeof sfx === 'undefined') return;
+    const shouldPlay =
+        gameState.screen === 'playing' &&
+        !gameState.isPaused &&
+        !document.hidden &&
+        sfx.ctx &&
+        sfx.ctx.state === 'running';
+
+    if (shouldPlay && !bgm.isPlaying) {
+        bgm.start();
+    } else if (!shouldPlay && bgm.isPlaying) {
+        bgm.stop();
+    }
+}, 250);
+
+['pointerdown', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+        if (typeof sfx !== 'undefined') {
+            sfx.init();
+            if (
+                typeof gameState !== 'undefined' &&
+                gameState.screen === 'playing' &&
+                !gameState.isPaused &&
+                !bgm.isPlaying
+            ) {
+                bgm.start();
+            }
+        }
+    }, { passive: true });
+});
 </script>
 </body>
 </html>
